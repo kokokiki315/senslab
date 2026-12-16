@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SensLab – Free Mouse Sensitivity Finder &amp; Aim Trainer (Valorant, CS2, Apex)</title>
-<meta name="description" content="Find your perfect mouse sensitivity for free in your browser. Play short 3D aim drills at different sensitivities, get your best cm/360, and convert it to Valorant, CS2, Apex, Fortnite, Overwatch 2 and more.">
+<title>Roach Rush – Free 3D Cockroach Smashing Aim Game | Sensitivity Finder</title>
+<meta name="description" content="Roach Rush: a free 3D horror aim game in your browser. Cockroaches swarm you from every side in a dark basement. Turn, aim and smash them with real FPS mouse sensitivity. Plus a free mouse sensitivity finder and converter for Valorant, CS2 and Apex.">
 <link rel="canonical" href="https://kokokiki315.github.io/senslab/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#07090f">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="SensLab">
+<meta property="og:site_name" content="Roach Rush by SensLab">
 <meta property="og:url" content="https://kokokiki315.github.io/senslab/">
-<meta property="og:title" content="SensLab – Find your perfect mouse sensitivity">
-<meta property="og:description" content="Free browser aim trainer that tests different sensitivities and tells you which one you aim best with. Converts to Valorant, CS2, Apex and more.">
+<meta property="og:title" content="Roach Rush – they're coming from every side">
+<meta property="og:description" content="Free 3D cockroach-smashing aim game in your browser. Flashlight, flickering bulb, and a swarm coming for you. Uses your real FPS mouse sensitivity.">
 <meta property="og:image" content="https://kokokiki315.github.io/senslab/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,6 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090f'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%233dffa8' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%233dffa8'/%3E%3C/svg%3E">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
+{"@type":"VideoGame","name":"Roach Rush","genre":["Action","Horror","Aim trainer"],"gamePlatform":"Web browser","url":"https://kokokiki315.github.io/senslab/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free 3D horror aim game: smash cockroaches swarming you from every side in a dark basement, using real FPS mouse sensitivity with raw input."},
 {"@type":"WebApplication","name":"SensLab","url":"https://kokokiki315.github.io/senslab/","applicationCategory":"GameApplication","operatingSystem":"Any (desktop browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free browser-based mouse sensitivity finder and 3D aim trainer with a sensitivity converter for Valorant, CS2, Apex Legends, Fortnite, Overwatch 2 and more."},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"How do I find my perfect mouse sensitivity?","acceptedAnswer":{"@type":"Answer","text":"Play the same aim drills at several sensitivities and compare your scores. SensLab does this automatically: it tests a spread of sensitivities, fits a curve through your results and narrows the range each round until it finds the sensitivity you score best with."}},
@@ -120,32 +121,44 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 
 <!-- MENU -->
 <style>
-#s-menu .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end;margin:4vh 0 28px}
-@media(max-width:760px){#s-menu .hero{grid-template-columns:1fr}}
-#s-menu h1{font-size:clamp(36px,6vw,60px);line-height:1.02;margin:0 0 14px}
-#s-menu h1 em{font-style:normal;color:var(--acc)}
-.tile{text-align:left;padding:22px;border-radius:16px;background:var(--panel);display:flex;flex-direction:column;gap:6px;min-height:150px}
-.tile h3{margin:0;font-size:22px}.tile p{margin:0;color:var(--mute);font-size:14px;font-weight:400}
+#s-menu{background:linear-gradient(180deg,rgba(3,2,1,.15) 0%,rgba(3,2,1,.35) 45vh,rgba(5,4,3,.94) 92vh,#060504 130vh);backdrop-filter:none}
+#s-menu .hero{min-height:calc(88vh - 90px);display:flex;flex-direction:column;justify-content:center;max-width:720px;padding:2vh 0 4vh}
+.rr-k{font-family:"Chakra Petch";color:#ffc94d;font-size:15px;letter-spacing:.02em;margin:0 0 8px}
+#s-menu h1{font-size:clamp(52px,min(9vw,13vh),112px);line-height:.92;margin:0 0 16px;color:#ffc94d;text-shadow:0 4px 40px rgba(0,0,0,.8)}
+#s-menu .lead{font-size:clamp(17px,2vw,20px);color:#efe6d4;text-shadow:0 2px 12px #000;max-width:560px;margin:0 0 26px}
+.play{font-family:"Chakra Petch";font-size:24px;padding:16px 44px;min-height:60px;background:#ffc94d;border-color:#ffc94d;color:#1a1200;border-radius:12px;box-shadow:0 8px 40px rgba(255,201,77,.25)}
+.play:hover{filter:brightness(1.08)}
+.rr-meta{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center;margin-top:18px;color:#cfc4ae;font-size:14px;text-shadow:0 1px 8px #000}
+.rr-meta button{background:rgba(10,8,6,.6);border-color:#4a3a22;min-height:40px;padding:8px 14px;font-size:14px}
+.rr-meta b{color:#ffc94d;font-family:"Chakra Petch";font-size:18px}
+.tools{margin-top:8px}
+.tools h2{font-size:28px;margin:0 0 6px}
+.tile{text-align:left;padding:20px;border-radius:16px;background:var(--panel);display:flex;flex-direction:column;gap:6px;min-height:130px}
+.tile h3{margin:0;font-size:20px}.tile p{margin:0;color:var(--mute);font-size:14px;font-weight:400}
 .tile .k{font-family:"Chakra Petch";color:var(--acc);font-size:13px}
 .tile.main{background:linear-gradient(135deg,#0f3b2a,#10141f 70%);border-color:#1f6b4c}
-#last{display:none}
+#last{display:none;margin-bottom:16px}
 </style>
 <section class="screen on" id="s-menu"><div class="wrap">
-  <div class="top"><div class="logo"><i></i>SensLab</div><button class="ghost" data-go="settings">Settings</button></div>
+  <div class="top"><div class="logo"><i style="border-color:#ffc94d"></i>Roach Rush <span class="mute small" style="font-family:Inter;font-weight:400">by SensLab</span></div><button class="ghost" data-go="settings" style="background:rgba(10,8,6,.6)">Settings</button></div>
   <div class="rw"></div>
   <div class="hero">
-    <div>
-      <h1>Find the sensitivity your hands <em>actually</em> aim best with.</h1>
-      <p class="mute">Play short aim drills at different sensitivities. SensLab scores every run, fits a curve through your results and narrows the range each round until it lands on your number, then converts it to your game.</p>
-    </div>
-    <div class="card" id="last"></div>
+    <p class="rr-k">Free 3D browser game · no download</p>
+    <h1>Roach<br>Rush</h1>
+    <p class="lead">Something is moving in the walls. You're alone in a basement with a flickering bulb and a flashlight, and cockroaches are pouring out of every crack, coming for you from all sides. Turn, aim, smash. Don't let them reach you.</p>
+    <div class="row"><button class="play" id="m-play">Play</button></div>
+    <div class="rr-meta"><span id="m-best"></span><span id="m-sens"></span><button data-go="roach">Sensitivity &amp; how to play</button></div>
   </div>
-  <div class="grid g4">
-    <button class="tile main" data-go="finder"><span class="k">5–15 min</span><h3>Sensitivity finder</h3><p>Guided test that converges on your best cm/360.</p></button>
-    <button class="tile" data-go="trainer"><span class="k">Free play</span><h3>Trainer</h3><p>Warm up or practise any drill at any sensitivity.</p></button>
-    <button class="tile" data-go="converter"><span class="k">10 games</span><h3>Converter</h3><p>Convert sensitivity between games with cm/360.</p></button>
-    <button class="tile" data-go="history"><span class="k">Saved</span><h3>History</h3><p>Your past finder results on this browser.</p></button>
-    <button class="tile roachtile" data-go="roach"><span class="k" style="color:#ffc94d">New game</span><h3>Roach Rush</h3><p>Cockroaches swarm you from every side. Turn, aim, smash.</p></button>
+  <div class="tools">
+    <h2>Aim tools</h2>
+    <p class="mute" style="margin:0 0 16px">The same raw-input engine also finds your ideal mouse sensitivity for Valorant, CS2, Apex and more.</p>
+    <div class="card" id="last"></div>
+    <div class="grid g4">
+      <button class="tile main" data-go="finder"><span class="k">5–15 min</span><h3>Sensitivity finder</h3><p>Guided test that converges on your best cm/360.</p></button>
+      <button class="tile" data-go="trainer"><span class="k">Free play</span><h3>Aim trainer</h3><p>Gridshot, flicks and tracking at any sensitivity.</p></button>
+      <button class="tile" data-go="converter"><span class="k">10 games</span><h3>Converter</h3><p>Convert sensitivity between games with cm/360.</p></button>
+      <button class="tile" data-go="history"><span class="k">Saved</span><h3>History</h3><p>Your past finder results on this browser.</p></button>
+    </div>
   </div>
   <p class="mute small" style="margin-top:22px">Use a mouse on a desktop browser. Raw input is used where the browser allows it, so Windows pointer acceleration doesn't affect your aim. Press Esc any time to pause.</p>
   <style>
@@ -653,7 +666,7 @@ function buildRoachEnv(){const E=new THREE.Group(),std=o=>new THREE.MeshStandard
  flash=new THREE.SpotLight(0xfff0d8,2.3,48,.43,.55,1.1);flash.position.set(.3,-.32,0);flash.castShadow=true;flash.shadow.mapSize.set(1024,1024);flash.shadow.camera.near=.3;flash.shadow.camera.far=48;flash.shadow.bias=-.0006;
  flash.target.position.set(0,0,-9);camera.add(flash);camera.add(flash.target);flash.visible=false;
  E.visible=false;scene.add(E);roachEnv=E}
-function setEnv(n){if(n==='roach'){if(!roachEnv)buildRoachEnv();roachEnv.visible=true;flash.visible=true;trainRoom.visible=false;scene.fog=roachFog;scene.background=roachBg;ambStart()}
+function setEnv(n,quiet){if(n==='roach'){if(!roachEnv)buildRoachEnv();roachEnv.visible=true;flash.visible=true;trainRoom.visible=false;scene.fog=roachFog;scene.background=roachBg;if(!quiet)ambStart();else ambStop()}
  else{if(roachEnv){roachEnv.visible=false;flash.visible=false}trainRoom.visible=true;scene.fog=trainFog;scene.background=trainBg;ambStop()}}
 
 /* ---------- roach rush: audio ---------- */
@@ -870,7 +883,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
    else if(game.phase==='play'){const s=game.s,sc=SCEN[game.id];s.time+=dt;syncCam();if(sc.update)sc.update(s,dt);
      if(sc.hud)sc.hud(s);else{$('#htime').textContent=Math.max(0,s.dur-s.time).toFixed(1);$('#hscore').textContent=sc.live(s)}
      if(s.time>=s.dur||s.over)finishScen()}}
- }else{idle+=dt;yaw=Math.sin(idle*.08)*40;pitch=4+Math.sin(idle*.13)*3}
+ }else{idle+=dt;if(attract){yaw=Math.sin(idle*.05)*55;pitch=-15+Math.sin(idle*.11)*3;attractStep(dt)}else{yaw=Math.sin(idle*.08)*40;pitch=4+Math.sin(idle*.13)*3}}
  if(shake>0){shake=Math.max(0,shake-dt);const k=shake*.06;shX=(Math.random()-.5)*k;shY=(Math.random()-.5)*k}else shX=shY=0;
  if(game.active&&game.paused)ambPause();
  if(xhT>0){xhT-=dt;if(xhT<=0)$('#xh').classList.remove('hit')}
@@ -878,7 +891,20 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  syncCam();renderer.render(scene,camera);requestAnimationFrame(frame)}
 
 /* ---------- screens ---------- */
-function showScreen(id){$$('.screen').forEach(s=>s.classList.remove('on'));if(id){$('#s-'+id).classList.add('on');(RENDER[id]||(()=>{}))()}}
+/* home-screen backdrop: the basement with roaches wandering */
+let attract=null,afk=2;
+function attractOn(){setEnv('roach',true);if(attract&&attract.every(a=>a.m.g.parent))return;if(attract)attract.forEach(a=>dropExtra(a.m.g));attract=[];
+ ['crawler','crawler','runner','nymph','crawler','hisser','runner','crawler','nymph','crawler'].forEach(type=>{const m=makeRoach(type);m.g.remove(m.hit);m.hit.material.dispose();
+  const a=rnd(-1.4,1.4),r=rnd(5,16),ro={m,T:ROACH[type],x:-Math.sin(a)*r,z:-Math.cos(a)*r,h:rnd(0,7),t:rnd(0,9),ph:0,bt:0,mul:1,spd:ROACH[type].speed*.75,jit:0};
+  addExtra(m.g);m.g.position.set(ro.x,FLOOR,ro.z);attract.push(ro)})}
+function attractOff(){if(attract)attract.forEach(a=>dropExtra(a.m.g));attract=null;setEnv('train')}
+function attractStep(dt){afk-=dt;if(afk<=0)afk=Math.random()<.5?rnd(.04,.12):rnd(1.5,6);const on=afk>.2||Math.random()<.5;if(bulbLight){bulbLight.intensity=on?1.25:.05;bulbMat.emissiveIntensity=on?1.6:.05}
+ for(const ro of attract){ro.t+=dt;ro.bt-=dt;if(ro.bt<=0){if(Math.random()<.35){ro.mul=0;ro.bt=rnd(.4,1.6)}else{ro.mul=rnd(.6,1.5);ro.bt=rnd(.4,1.4);ro.jit=rnd(-2,2)}}
+  const d=Math.hypot(ro.x,ro.z);let want=ro.h+ro.jit*.4;if(d>18)want=Math.atan2(-ro.x,-ro.z);else if(d<3)want=Math.atan2(ro.x,ro.z);
+  ro.h+=wrapA(want-ro.h)*Math.min(1,dt*(ro.mul?3:0));const v=ro.spd*ro.mul*dt;ro.x+=Math.sin(ro.h)*v;ro.z+=Math.cos(ro.h)*v;
+  ro.m.g.position.set(ro.x,FLOOR,ro.z);ro.m.g.rotation.y=ro.h;animRoach(ro.m,ro,dt,ro.mul>0,ro.mul===0)}}
+const ROACHY=['menu','roach','roachover'];
+function showScreen(id){if(id&&!game.active){if(ROACHY.includes(id))attractOn();else if(attract||(roachEnv&&roachEnv.visible))attractOff()}$$('.screen').forEach(s=>s.classList.remove('on'));if(id){$('#s-'+id).classList.add('on');(RENDER[id]||(()=>{}))()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showScreen(b.dataset.go)});
 const setRadio=(name,v)=>{const r=$(`input[name="${name}"][value="${v}"]`);if(r)r.checked=true};
 const getRadio=name=>($(`input[name="${name}"]:checked`)||{}).value;
@@ -954,7 +980,7 @@ const ro=new ResizeObserver(()=>{if($('#s-results').classList.contains('on')&&F&
 
 /* ---------- renderers ---------- */
 const RENDER={
- menu(){const h=store.get('history',[]);const el=$('#last');if(h.length){const r=h[0];el.style.display='block';el.innerHTML=`<p class="mute small" style="margin:0">Last finder result</p><div class="big" style="font-size:44px">${esc(fmtS(r.game,sensFor(r.game,r.cm,r.dpi)))}</div><p style="margin:6px 0 0">${esc(G(r.game).name)} at ${esc(r.dpi)} DPI · ${fmtCm(r.cm)} cm/360</p>`}else el.style.display='none'},
+ menu(){const rb=store.get('roachBest',null);$('#m-best').innerHTML=rb?`Best <b>${esc(rb.score)}</b> · wave ${esc(rb.wave)}`:'';$('#m-sens').textContent=`Your sensitivity: ${G(settings.game).name.split(' (')[0]} ${settings.sens} at ${settings.dpi} DPI`;const h=store.get('history',[]);const el=$('#last');if(h.length){const r=h[0];el.style.display='block';el.innerHTML=`<p class="mute small" style="margin:0">Last finder result</p><div class="big" style="font-size:44px">${esc(fmtS(r.game,sensFor(r.game,r.cm,r.dpi)))}</div><p style="margin:6px 0 0">${esc(G(r.game).name)} at ${esc(r.dpi)} DPI · ${fmtCm(r.cm)} cm/360</p>`}else el.style.display='none'},
  finder(){$('#f-game').innerHTML=gameOpts(settings.game);$('#f-dpi').value=settings.dpi;$('#f-sens').value=settings.sens;$('#f-nosens').checked=settings.nosens;$('#f-blind').checked=settings.blind;setRadio('style',settings.style);setRadio('mode',settings.mode);$$('#f-scen input').forEach(i=>i.checked=settings.scen.includes(i.value));finderInfo()},
  between(){const total=F.rounds*F.tests,done=F.data.length;$('#b-bar').style.width=(done/total*100)+'%';$('#b-round').textContent=`Round ${F.round+1} of ${F.rounds}`;
   $('#b-prog').textContent=`${done} of ${total} tests done`+(F.round>0?` · range narrowed to ${fmtCm(F.center/F.factor)}–${fmtCm(F.center*F.factor)} cm/360`:'');
@@ -1039,10 +1065,10 @@ function startRoach(){roachInfo();runPlaylist({cm:cm360(settings.game,settings.s
   $('#ro-wave').textContent=`Eaten alive · wave ${r.wave}`;$('#ro-score').textContent=r.score;
   $('#ro-pb').textContent=pb?(old?`New best! Previous: ${old.score}`:'First game: that\'s your best to beat.'):`Best: ${old.score}`;
   $('#ro-stats').innerHTML=r.stats.map(([a,b])=>`<div class="sc"><span>${a}</span><b class="num">${esc(b)}</b></div>`).join('');showScreen('roachover')}})}
-$('#r-start').onclick=startRoach;$('#ro-again').onclick=startRoach;
+$('#r-start').onclick=startRoach;$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
 
 document.documentElement.style.setProperty('--xh',settings.xh);
-resize();RENDER.menu();requestAnimationFrame(frame);
+resize();RENDER.menu();attractOn();requestAnimationFrame(frame);
 }
 </script>
 </body>
