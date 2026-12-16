@@ -3,7 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SensLab sensitivity finder</title>
+<title>SensLab – Free Mouse Sensitivity Finder &amp; Aim Trainer (Valorant, CS2, Apex)</title>
+<meta name="description" content="Find your perfect mouse sensitivity for free in your browser. Play short 3D aim drills at different sensitivities, get your best cm/360, and convert it to Valorant, CS2, Apex, Fortnite, Overwatch 2 and more.">
+<link rel="canonical" href="https://kokokiki315.github.io/senslab/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#07090f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SensLab">
+<meta property="og:url" content="https://kokokiki315.github.io/senslab/">
+<meta property="og:title" content="SensLab – Find your perfect mouse sensitivity">
+<meta property="og:description" content="Free browser aim trainer that tests different sensitivities and tells you which one you aim best with. Converts to Valorant, CS2, Apex and more.">
+<meta property="og:image" content="https://kokokiki315.github.io/senslab/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kokokiki315.github.io/senslab/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307090f'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%233dffa8' stroke-width='3.5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%233dffa8'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"SensLab","url":"https://kokokiki315.github.io/senslab/","applicationCategory":"GameApplication","operatingSystem":"Any (desktop browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free browser-based mouse sensitivity finder and 3D aim trainer with a sensitivity converter for Valorant, CS2, Apex Legends, Fortnite, Overwatch 2 and more."},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I find my perfect mouse sensitivity?","acceptedAnswer":{"@type":"Answer","text":"Play the same aim drills at several sensitivities and compare your scores. SensLab does this automatically: it tests a spread of sensitivities, fits a curve through your results and narrows the range each round until it finds the sensitivity you score best with."}},
+{"@type":"Question","name":"What is cm/360?","acceptedAnswer":{"@type":"Answer","text":"cm/360 is how many centimetres you move your mouse to turn a full 360 degrees in game. It combines DPI and in-game sensitivity into one number that is the same across games, which is why it is used to convert sensitivity between games."}},
+{"@type":"Question","name":"How do I convert sensitivity from CS2 to Valorant?","acceptedAnswer":{"@type":"Answer","text":"At the same DPI, divide your CS2 sensitivity by about 3.18 to get the Valorant equivalent, because Valorant turns 0.07 degrees per mouse count against CS2's 0.022. SensLab's converter does this for many games."}},
+{"@type":"Question","name":"Is SensLab free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs in your browser with no download or account. Chrome or Edge on a desktop with a mouse works best."}}
+]}]}
+</script>
 <meta name="claude:search" content="A browser-based 3D aim trainer that finds your ideal mouse sensitivity by testing several sensitivities across aiming scenarios and fitting a curve to your scores. Includes gridshot, wide flick, micro flick and strafe tracking drills, a game sensitivity converter with cm/360, and saved results. Dark arena look similar to Oblivity, Aim Lab or KovaaK's.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -111,6 +135,38 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
     <button class="tile" data-go="history"><span class="k">Saved</span><h3>History</h3><p>Your past finder results on this browser.</p></button>
   </div>
   <p class="mute small" style="margin-top:22px">Use a mouse on a desktop browser. Raw input is used where the browser allows it, so Windows pointer acceleration doesn't affect your aim. Press Esc any time to pause.</p>
+  <style>
+  .guide{margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+  .guide h2{font-size:26px;margin:0 0 10px;line-height:1.15}
+  .guide h3{font-size:18px;margin:18px 0 6px}
+  .guide p,.guide li{color:#c3cbdb;font-size:15px}
+  .guide details{border-bottom:1px solid var(--line);padding:12px 0}
+  .guide summary{cursor:pointer;font-weight:600}
+  footer{margin:32px 0 8px;color:var(--mute);font-size:13px}
+  </style>
+  <div class="guide">
+    <article class="card">
+      <h2>How to find your perfect mouse sensitivity</h2>
+      <p>There's no single "best" sensitivity: the right one is the one your hand and arm aim most accurately with. The reliable way to find it is to test, not guess.</p>
+      <ol>
+        <li>Enter your game, mouse DPI and current sensitivity.</li>
+        <li>Play short drills (clicking, wide flicks, micro flicks, tracking) at five different sensitivities, in random order.</li>
+        <li>SensLab scores each run, fits a curve through your results and narrows the range around your peak.</li>
+        <li>After a few rounds you get your recommended sensitivity in cm/360, converted to your game.</li>
+      </ol>
+      <h3>Supported games</h3>
+      <p>Valorant, Counter-Strike 2, Apex Legends, Fortnite, Overwatch 2, Call of Duty, Destiny 2, Team Fortress 2, Quake Champions and Marvel Rivals.</p>
+    </article>
+    <article class="card">
+      <h2>Sensitivity FAQ</h2>
+      <details><summary>What is cm/360?</summary><p>The distance in centimetres you move your mouse to turn a full circle in game. It combines DPI and in-game sensitivity into one number that stays the same across games, which makes it the standard way to compare and convert sensitivity.</p></details>
+      <details><summary>What's a good cm/360 for Valorant or CS2?</summary><p>Many tactical-shooter players land between about 25 and 50 cm/360, with arm aimers at the lower-sensitivity (higher cm) end. Your best value depends on your aiming style, mousepad size and comfort, so run the finder rather than copying a pro.</p></details>
+      <details><summary>How do I convert CS2 sensitivity to Valorant?</summary><p>At the same DPI, divide your CS2 sensitivity by about 3.18. Use the converter for other games and DPI changes.</p></details>
+      <details><summary>Is it accurate in a browser?</summary><p>In Chrome and Edge it reads raw mouse input, so OS acceleration doesn't affect it. In other browsers, turn off "Enhance pointer precision" in Windows first.</p></details>
+      <details><summary>How long should I keep a new sensitivity?</summary><p>Give it at least a week of regular play before judging it. Muscle memory needs time to adapt, and switching often makes aim worse.</p></details>
+    </article>
+  </div>
+  <footer>SensLab · free browser aim trainer and sensitivity finder · <a href="https://github.com/kokokiki315/senslab" style="color:var(--mute)">Source on GitHub</a></footer>
 </div></section>
 
 <!-- FINDER SETUP -->
