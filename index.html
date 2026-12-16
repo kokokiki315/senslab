@@ -115,11 +115,12 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 #ach b{display:block;font-family:"Chakra Petch";color:#ffc94d;font-size:15px}
 #ach .medal{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#ffc94d 45%,#9a6a10);box-shadow:0 0 14px rgba(255,201,77,.6)}
 @media (max-width:700px){#boss{top:66px}}
+@media (max-height:560px){#boss{top:86px;width:min(380px,50vw)}#boss small{font-size:11px}#boss i{height:7px;margin-top:3px}#ach{top:60px;padding:6px 10px;font-size:12px;gap:8px}#ach b{font-size:13px}#ach .medal{width:22px;height:22px}}
 #tip{position:absolute;left:50%;bottom:calc(min(74px,11vh)*2 + 46px);transform:translate(-50%,10px);max-width:min(640px,86vw);display:flex;gap:12px;align-items:center;background:rgba(10,8,5,.86);border:1px solid #6b5420;border-radius:14px;padding:12px 18px;color:#f4ead2;font-size:16px;line-height:1.35;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #tip.on{opacity:1;transform:translate(-50%,0)}
 #tipk{flex:none;font-family:"Chakra Petch";color:#1a1200;background:#ffc94d;border-radius:8px;padding:4px 9px;font-size:13px}
 #tipk:empty{display:none}
-@media (max-height:560px){#tip{bottom:auto;top:84px;font-size:14px;padding:9px 14px}}
+@media (max-height:560px){#banner{top:53%;font-size:clamp(26px,5vw,44px)}#tip{bottom:auto;top:120px;font-size:13px;padding:7px 12px;max-width:min(640px,72vw)}}
 #tc,.tbtn,#t-pause,#rotate,.touch-only{display:none}
 .touch .pc-only{display:none!important}
 .touch .touch-only{display:block}
@@ -470,8 +471,8 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
     <div class="big" style="color:#ffc94d" id="ro-score"></div>
     <p id="ro-pb"></p>
     <div id="ro-stats"></div>
-    <div id="ro-new"></div>
     <div class="row" style="margin-top:18px"><button class="pri" id="ro-again" style="background:#ffc94d;border-color:#ffc94d;color:#1a1200">Play again</button><button data-go="roach">Change sensitivity</button><button class="ghost" data-go="menu">Menu</button></div>
+    <div id="ro-new"></div>
     <img id="ro-card" alt="Your Roach Rush result card">
     <div class="row"><button id="ro-share">Share</button><button class="ghost" id="ro-x">Post on X</button><button class="ghost" id="ro-save">Save image</button><span class="mute small" id="ro-smsg"></span></div>
   </div>
@@ -945,7 +946,7 @@ const TIPS={
  flyer:['Flyer','A flyer freezes on the floor or a wall, twitches, then takes off. Slap it while it\'s sitting still.'],
  hisser:['Hisser','That hiss is a Hisser: huge, slow, takes 4 hits and speeds up when hurt.'],
  nymph:['Swarm','A nest swarm! Six babies at once. Sweep across them fast.'],
- queen:['Boss','The Queen! She keeps her distance, births nymphs and lays egg sacs. Smash the sacs before they hatch, then take her down.'],
+ queen:['Boss','The Queen! Smash her egg sacs before they hatch, then take her down.'],
  egg:['Egg sac','Egg sacs hatch into nymphs after a few seconds. They pulse faster just before they burst.']};
 function tip(name,ms){const t=TIPS[name];showTip(t[0],t[1],ms)}
 let bT;function showBanner(t,ms=1400){const b=$('#banner');b.textContent=t;b.classList.add('on');clearTimeout(bT);bT=setTimeout(()=>b.classList.remove('on'),ms)}
@@ -1045,7 +1046,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   return 0},
  pan(ro){const y=yaw*D2R,d=Math.hypot(ro.x,ro.z)||1;return(ro.x*Math.cos(y)-ro.z*Math.sin(y))/d},
  place(ro){ro.m.g.position.set(ro.x,FLOOR+ro.fy,ro.z)},
- unlist(s,ro){s.list.splice(s.list.indexOf(ro),1);ro.m.g.remove(ro.m.hit);removeTarget(ro.m.hit)},
+ unlist(s,ro){const i=s.list.indexOf(ro);if(i<0)return;s.list.splice(i,1);ro.m.g.remove(ro.m.hit);removeTarget(ro.m.hit)},
  kill(s,ro){if(s.tut&&s.tut.step===1){s.tut.step=2;s.tut.t=0;tip('radar')}const m0=this.mult(s);s.combo++;if(this.mult(s)>m0)setTimeout(()=>comboDing((this.mult(s)-1)*2),90);s.maxCombo=Math.max(s.maxCombo,s.combo);s.score+=Math.round(ro.T.pts*this.mult(s));s.kills++;crunch(this.pan(ro));this.unlist(s,ro);
   achieve(s,'first');if(ro.type==='flyer'&&ro.state==='fly')achieve(s,'airswat');if(ro.type==='hisser')achieve(s,'hisser');
   if(s.combo>=20)achieve(s,'combo20');if(s.combo>=50)achieve(s,'combo50');if(s.kills>=100)achieve(s,'k100');if(s.score>=50000)achieve(s,'score50k');
