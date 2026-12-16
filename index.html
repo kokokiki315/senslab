@@ -388,7 +388,7 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
         <div><b style="color:#ff4d6d">Hisser</b><small>Huge. Hisses, takes 4 hits, gets faster when hurt. 400</small></div>
         <div><b style="color:#7fd1ff">Flyer</b><small>Crawls closer, then flies straight at your face. 250</small></div>
       </div>
-      <p class="small mute">5 lives. Hits in a row build a combo multiplier up to ×4; a missed click resets it. Waves get bigger and faster.</p>
+      <p class="small mute">You fight back with a rubber slipper: click to slap. 5 lives. Hits in a row build a combo multiplier up to ×4; a missed click resets it. Waves get bigger and faster.</p>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Your sensitivity</h3>
@@ -665,11 +665,11 @@ function buildRoachEnv(){const E=new THREE.Group(),std=o=>new THREE.MeshStandard
  for(const x of[-12,-8,-4,0])HOLES.push({x,z:-ROOM+2.3,kick:true});
  HOLES.drain={x:5,z:4};
  // flashlight on the player's camera
- flash=new THREE.SpotLight(0xfff0d8,2.3,48,.43,.55,1.1);flash.position.set(.3,-.32,0);flash.castShadow=true;flash.shadow.mapSize.set(1024,1024);flash.shadow.camera.near=.3;flash.shadow.camera.far=48;flash.shadow.bias=-.0006;
+ flash=new THREE.SpotLight(0xfff0d8,2.3,48,.43,.55,1.1);flash.position.set(-.32,-.3,0);flash.castShadow=true;flash.shadow.mapSize.set(1024,1024);flash.shadow.camera.near=.3;flash.shadow.camera.far=48;flash.shadow.bias=-.0006;
  flash.target.position.set(0,0,-9);camera.add(flash);camera.add(flash.target);flash.visible=false;
  E.visible=false;scene.add(E);roachEnv=E}
-function setEnv(n,quiet){if(n==='roach'){if(!roachEnv)buildRoachEnv();roachEnv.visible=true;flash.visible=true;trainRoom.visible=false;scene.fog=roachFog;scene.background=roachBg;if(!quiet)ambStart();else ambStop()}
- else{if(roachEnv){roachEnv.visible=false;flash.visible=false}trainRoom.visible=true;scene.fog=trainFog;scene.background=trainBg;ambStop()}}
+function setEnv(n,quiet){if(n==='roach'){if(!roachEnv)buildRoachEnv();roachEnv.visible=true;flash.visible=true;trainRoom.visible=false;scene.fog=roachFog;scene.background=roachBg;if(!slipper){slipper=makeSlipper();camera.add(slipper)}slipper.visible=!quiet;swingT=1;slipperPose(0,0);if(!quiet)ambStart();else ambStop()}
+ else{if(slipper)slipper.visible=false;if(roachEnv){roachEnv.visible=false;flash.visible=false}trainRoom.visible=true;scene.fog=trainFog;scene.background=trainBg;ambStop()}}
 
 /* ---------- roach rush: audio ---------- */
 const AU={};
@@ -693,6 +693,39 @@ function thump(f,dur,gain){const a=au();if(!a)return;const o=a.createOscillator(
 function crunch(pan){burst(.07,'bandpass',2600,.9,.8,pan);setTimeout(()=>burst(.05,'highpass',3500,.5,1,pan),35);burst(.22,'lowpass',900,.6,1,pan);thump(110,.14,.5)}
 function hiss(dur=1,pan=0,g=.35){burst(dur,'highpass',4200,g,.7,pan)}
 function biteSfx(){hiss(.5,0,.6);burst(.35,'bandpass',1800,.9,2);thump(70,.35,.9)}
+
+
+/* ---------- more sound effects ---------- */
+function swoosh(){const a=au();if(!a)return;const s=a.createBufferSource();s.buffer=noiseBuf(a);const f=a.createBiquadFilter(),t=a.currentTime;f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(1900,t+.11);
+ const e=a.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.32,t+.05);e.gain.exponentialRampToValueAtTime(1e-4,t+.14);s.connect(f).connect(e).connect(out());s.start(t,Math.random());s.stop(t+.16)}
+function slapHit(pan){burst(.035,'highpass',1300,1,.7,pan);thump(190,.07,.6);setTimeout(()=>burst(.18,'lowpass',700,.45,1,pan),20)}
+function slapMiss(onFloor){const p=rnd(-.15,.15);burst(.045,'bandpass',onFloor?900:650,.85,.9,p);thump(onFloor?150:110,.08,.45);if(onFloor){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+.01;o.frequency.value=2300;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(1e-4,t+.05);o.connect(g).connect(out());o.start(t);o.stop(t+.06)}}
+function stepSfx(side){burst(.1,'lowpass',520,.32,1,side*.35);thump(78,.07,.22);setTimeout(()=>burst(.06,'bandpass',2200,.08,1,side*.35),40)}
+function chitter(pan,near){const n=2+Math.random()*3|0;for(let i=0;i<n;i++)setTimeout(()=>burst(.012,'bandpass',rnd(3000,5200),.25*near,6,pan),i*rnd(25,55))}
+function drip(){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime,p=a.createStereoPanner();p.pan.value=rnd(-1,1);o.frequency.setValueAtTime(rnd(900,1300),t);o.frequency.exponentialRampToValueAtTime(rnd(2200,3000),t+.05);
+ g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(1e-4,t+.12);o.connect(g).connect(p).connect(out());if(MUS.rev){const w=a.createGain();w.gain.value=.4;g.connect(w).connect(MUS.rev)}o.start(t);o.stop(t+.14)}
+function creak(){const a=au();if(!a)return;const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime,d=rnd(.8,1.8),p=a.createStereoPanner();p.pan.value=rnd(-1,1);o.type='sawtooth';o.frequency.setValueAtTime(rnd(55,80),t);o.frequency.linearRampToValueAtTime(rnd(40,95),t+d);
+ f.type='bandpass';f.Q.value=8;f.frequency.setValueAtTime(rnd(300,600),t);f.frequency.linearRampToValueAtTime(rnd(500,900),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+d*.3);g.gain.linearRampToValueAtTime(0,t+d);o.connect(f).connect(g).connect(p).connect(out());o.start(t);o.stop(t+d+.05)}
+function wallScratch(){const p=rnd(-1,1),n=6+Math.random()*8|0;for(let i=0;i<n;i++)setTimeout(()=>burst(.02,'bandpass',rnd(1800,3200),.09,3,p),i*rnd(30,70))}
+function breath(k){const a=au();if(!a)return;const t=a.currentTime,mk=(t0,dur,f,g)=>{const s=a.createBufferSource();s.buffer=noiseBuf(a);const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;const e=a.createGain();
+  e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(g,t0+dur*.45);e.gain.linearRampToValueAtTime(0,t0+dur);s.connect(fl).connect(e).connect(out());s.start(t0,Math.random());s.stop(t0+dur+.02)};
+ const d=.75-k*.3;mk(t,d,1400,.07+k*.05);mk(t+d+.05,d*.9,900,.08+k*.06)}
+function comboDing(level){const a=au();if(!a)return;const t=a.currentTime,base=440*Math.pow(2,level/12*2);[1,1.5,2].forEach((m,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=base*m;g.gain.setValueAtTime(0,t+i*.04);g.gain.linearRampToValueAtTime(.06,t+i*.04+.01);g.gain.exponentialRampToValueAtTime(1e-4,t+i*.04+.5);o.connect(g).connect(out());o.start(t+i*.04);o.stop(t+i*.04+.55)})}
+function thudFall(pan){thump(95,.12,.4);burst(.08,'lowpass',600,.35,1,pan)}
+
+/* ---------- the slipper you hit them with ---------- */
+let slipper=null,swingT=1;
+function makeSlipper(){const g=new THREE.Group(),sh=new THREE.Shape();
+ sh.moveTo(0,-.5);sh.bezierCurveTo(.2,-.5,.2,-.2,.17,0);sh.bezierCurveTo(.15,.2,.25,.35,.19,.47);sh.bezierCurveTo(.12,.57,-.12,.57,-.17,.45);sh.bezierCurveTo(-.22,.3,-.15,.15,-.15,0);sh.bezierCurveTo(-.17,-.25,-.18,-.5,0,-.5);
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:.055,bevelEnabled:true,bevelThickness:.014,bevelSize:.014,bevelSegments:2,curveSegments:18});
+ const sole=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x2458a6,roughness:.75,emissive:0x0a1426}));g.add(sole);
+ const top=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xa39a80,roughness:.9,emissive:0x0c0b09}));top.scale.set(.97,.97,.3);top.position.z=.07;g.add(top);
+ const strapM=new THREE.MeshStandardMaterial({color:0x2458a6,roughness:.6,emissive:0x0a1426});
+ for(const sd of[-1,1]){const c=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.3,.09),new THREE.Vector3(sd*.05,.22,.17),new THREE.Vector3(sd*.13,.08,.16),new THREE.Vector3(sd*.165,-.04,.09)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,16,.022,8),strapM))}
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.06,8),strapM);post.rotation.x=Math.PI/2;post.position.set(0,.3,.09);g.add(post);
+ g.scale.setScalar(.46);return g}
+function slipperPose(dt,t){if(!slipper)return;swingT=Math.min(1,swingT+dt);const sw=swingT<.08?swingT/.08:Math.max(0,1-(swingT-.08)/.26),e=sw*sw*(3-2*sw);
+ const bob=Math.sin(t*2.2)*.008;slipper.position.set(.5-e*.26,-.42+bob+e*.05,-.86-e*.25);slipper.rotation.set(-.45-e*1.35,.75-e*.45,-.35+e*.3)}
 
 /* ---------- background music (generated live, adapts to danger) ---------- */
 const MUS={want:'off',mode:'off',cur:0,int:0,unlocked:false,built:false,next:0,dying:false};
@@ -827,7 +860,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
  pan(ro){const y=yaw*D2R,d=Math.hypot(ro.x,ro.z)||1;return(ro.x*Math.cos(y)-ro.z*Math.sin(y))/d},
  place(ro){ro.m.g.position.set(ro.x,FLOOR+ro.fy,ro.z)},
  unlist(s,ro){s.list.splice(s.list.indexOf(ro),1);ro.m.g.remove(ro.m.hit);removeTarget(ro.m.hit)},
- kill(s,ro){s.combo++;s.maxCombo=Math.max(s.maxCombo,s.combo);s.score+=Math.round(ro.T.pts*this.mult(s));s.kills++;crunch(this.pan(ro));this.unlist(s,ro);
+ kill(s,ro){const m0=this.mult(s);s.combo++;if(this.mult(s)>m0)setTimeout(()=>comboDing((this.mult(s)-1)*2),90);if(ro.state==='fly')setTimeout(()=>thudFall(this.pan(ro)),220);s.maxCombo=Math.max(s.maxCombo,s.combo);s.score+=Math.round(ro.T.pts*this.mult(s));s.kills++;crunch(this.pan(ro));this.unlist(s,ro);
   const g=ro.m.g;ro.fy=0;g.rotation.set(0,ro.h+rnd(-.6,.6),0);g.position.set(ro.x,FLOOR+.01,ro.z);g.scale.y*=.3;ro.m.mat.color.multiplyScalar(.6);ro.m.mat.emissiveIntensity=0;
   const gs=new THREE.Group(),sm=new THREE.Mesh(RG.goo,smearMat);sm.rotation.x=-Math.PI/2;sm.scale.set(.95,1.2,1);gs.add(sm);
   for(let i=0;i<6;i++){const b=new THREE.Mesh(RG.goo,gooMat);b.rotation.x=-Math.PI/2;const a=rnd(0,7),r=i?rnd(.3,.9):0;b.position.set(Math.cos(a)*r,.004,Math.sin(a)*r);b.scale.setScalar(i?rnd(.07,.18):.38);gs.add(b)}
@@ -856,11 +889,14 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   $('#hudtop').style.opacity=$('#xh').style.opacity=k>.3?0:1;
   if(k>3.9)s.over=true},
  mult:s=>Math.min(4,1+Math.floor(s.combo/5)*.5),
- click(s){if(s.dying>=0)return;s.shots++;scene.updateMatrixWorld();const t=aimHit(),ro=t&&t.userData.roach;
-  if(ro){s.hits++;$('#xh').classList.add('hit');xhT=.08;ro.hp--;if(ro.hp<=0)this.kill(s,ro);else{ro.fl=.15;ro.spd*=1.12;hiss(.4,this.pan(ro),.3);burst(.05,'bandpass',2000,.4)}}else s.combo=0},
+ click(s){if(s.dying>=0)return;s.shots++;swingT=0;swoosh();scene.updateMatrixWorld();const t=aimHit(),ro=t&&t.userData.roach;
+  if(ro){s.hits++;$('#xh').classList.add('hit');xhT=.08;slapHit(this.pan(ro));ro.hp--;if(ro.hp<=0)this.kill(s,ro);else{ro.fl=.15;ro.spd*=1.12;hiss(.4,this.pan(ro),.3)}}else{s.combo=0;setTimeout(()=>slapMiss(pitch<-3),60)}},
  flicker(s,dt){s.boost=Math.max(0,s.boost-dt);s.fk-=dt;if(s.fk<=0){if(s.fseq>0){s.fseq--;s.fon=!s.fon;s.fk=rnd(.03,.14)}else{s.fon=true;s.fk=rnd(2,7)*(s.boost>0?.3:1);if(Math.random()<.6)s.fseq=(1+Math.random()*4|0)*2}}
   const on=s.fon?1:.04;bulbLight.intensity=1.25*on*(.93+Math.random()*.07);bulbMat.emissiveIntensity=1.6*on;if(AU.buzz)AU.buzz.gain.value=s.fon?(s.fseq>0?.035:.006):0},
- update(s,dt){if(AU.master)AU.master.gain.value=1;if(s.dying<0)this.flicker(s,dt);
+ update(s,dt){if(AU.master)AU.master.gain.value=1;slipperPose(dt,s.time);
+  if(s.ly==null){s.ly=yaw;s.turn=0;s.foot=1;s.ambT=3;s.brT=1}const dy=Math.abs(yaw-s.ly);s.ly=yaw;s.turn+=dy;if(s.turn>70&&s.dying<0){s.turn=0;s.foot=-s.foot;stepSfx(s.foot)}s.turn=Math.max(0,s.turn-dt*25);
+  s.ambT-=dt;if(s.ambT<=0){const r=Math.random();r<.45?drip():r<.75?creak():wallScratch();s.ambT=rnd(2.5,7)}
+  s.brT-=dt;if(s.brT<=0&&(s.lives<=2||s.dying>=0)){breath(Math.max(MUS.int,s.lives<=1?.7:.3));s.brT=1.9-MUS.int*.8}if(s.dying<0)this.flicker(s,dt);
   if(s.dying>=0){}else if(s.breakT>0){s.breakT-=dt;if(s.breakT<=0)this.nextWave(s)}
   else if(s.toSpawn>0){s.spawnT-=dt;if(s.spawnT<=0){this.event(s);s.toSpawn--;s.spawnT=s.gap*rnd(.6,1.4)}}
   else if(!s.list.length&&!s.pend.length&&s.dying<0){s.breakT=2.6;showBanner('Wave '+s.wave+' cleared');beep(880,.18,.05)}
@@ -878,6 +914,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
     if(T.fly&&d<11&&ro.mul>0){ro.state='fly';hiss(.25,this.pan(ro),.2);for(const W of m.wings)W.p.rotation.x=-.35}
     if(d<1.5){if(s.dying>=0){this.unlist(s,ro);dropExtra(ro.m.g);continue}this.bite(s,ro);if(s.over)break;continue}}
    if(ro.fl>0)ro.fl-=dt;m.mat.emissiveIntensity=ro.fl>0?.9:0;
+   if(d<7&&Math.random()<dt*.7)chitter(this.pan(ro),1-d/7);
    const wgt=Math.pow(Math.max(0,1-d/22),2)*T.s*(ro.mul>0?1:.25);skW+=wgt;skP+=wgt*this.pan(ro);dz+=Math.pow(Math.max(0,1-d/14),1.5)*T.s}
   if(s.dying<0)MUS.int=clamp(dz/2.2+(s.wave-1)*.05+(5-s.lives)*.04,0,1);
   if(AU.sk){AU.sk.gain.setTargetAtTime(Math.min(.7,skW*.55),actx.currentTime,.08);AU.pan.pan.setTargetAtTime(clamp(skW?skP/skW:0,-1,1),actx.currentTime,.08);AU.fl.gain.setTargetAtTime(flyG*.6,actx.currentTime,.05);AU.fpan.pan.setTargetAtTime(clamp(flyP,-1,1),actx.currentTime,.05)}
