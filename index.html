@@ -101,6 +101,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 #banner.on{opacity:1}
 #flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,60,.55));opacity:0;transition:opacity .45s}
 #flash.on{opacity:1;transition:none}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
 .rw{display:none;background:#3a1620;border:1px solid #7a2a3c;color:#ffd0d8;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
 </style>
 <div id="hud">
@@ -112,6 +113,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
   <canvas id="ov"></canvas>
   <div id="banner"></div>
   <div id="flash"></div>
+  <div id="fade"></div>
   <div id="cd"></div><div id="cdsub"></div>
   <div id="xh"><i class="d"></i><i class="h1"></i><i class="h2"></i><i class="v1"></i><i class="v2"></i></div>
 </div>
@@ -531,8 +533,8 @@ document.addEventListener('mousemove',e=>{
  yaw-=dx*degPerCount;pitch=clamp(pitch-dy*degPerCount,-89,89);
 });
 const ray=new THREE.Raycaster(),c0=new THREE.Vector2(0,0);
-let shake=0,shX=0,shY=0;
-function syncCam(){camera.rotation.y=yaw*D2R+shX;camera.rotation.x=pitch*D2R+shY;camera.updateMatrixWorld()}
+let shake=0,shX=0,shY=0,roll=0;
+function syncCam(){camera.rotation.y=yaw*D2R+shX;camera.rotation.x=pitch*D2R+shY;camera.rotation.z=roll;camera.updateMatrixWorld()}
 function aimHit(){syncCam();ray.setFromCamera(c0,camera);const h=ray.intersectObjects(targets,false);return h.length?h[0].object:null}
 canvas.addEventListener('mousedown',e=>{if(e.button!==0||!locked()||!game.active||game.paused)return;game.mouseDown=true;if(game.phase==='play'&&SCEN[game.id].click)SCEN[game.id].click(game.s)});
 document.addEventListener('mouseup',e=>{if(e.button===0)game.mouseDown=false});
@@ -732,7 +734,8 @@ const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 let bT;function showBanner(t,ms=1400){const b=$('#banner');b.textContent=t;b.classList.add('on');clearTimeout(bT);bT=setTimeout(()=>b.classList.remove('on'),ms)}
 function hurt(){const f=$('#flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')))}
 const ov=$('#ov'),octx=ov.getContext('2d');
-function clearOv(){octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);$('#banner').classList.remove('on')}
+function clearOv2(){octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height)}
+function clearOv(){roll=0;$('#fade').style.opacity=0;$('#hudtop').style.opacity=$('#xh').style.opacity=1;if(flash)flash.intensity=2.3;octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);$('#banner').classList.remove('on')}
 const _v=new THREE.Vector3();
 function drawRoachOv(s){const pr=devicePixelRatio||1,w=innerWidth,h=innerHeight;if(ov.width!==Math.round(w*pr)||ov.height!==Math.round(h*pr)){ov.width=Math.round(w*pr);ov.height=Math.round(h*pr)}
  const c=octx;c.setTransform(pr,0,0,pr,0,0);c.clearRect(0,0,w,h);
@@ -749,7 +752,7 @@ function drawRoachOv(s){const pr=devicePixelRatio||1,w=innerWidth,h=innerHeight;
 const fmtT=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 
 SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving in the walls',lab3:'Lives',
- start(s){Object.assign(s,{score:0,lives:5,wave:0,kills:0,shots:0,hits:0,combo:0,maxCombo:0,list:[],corpses:[],faces:[],pend:[],toSpawn:0,spawnT:0,breakT:.6,fk:1,fseq:0,fon:true,boost:0})},
+ start(s){Object.assign(s,{score:0,lives:5,wave:0,kills:0,shots:0,hits:0,combo:0,maxCombo:0,list:[],corpses:[],faces:[],swarm:[],dying:-1,pend:[],toSpawn:0,spawnT:0,breakT:.6,fk:1,fseq:0,fon:true,boost:0})},
  nextWave(s){s.wave++;s.toSpawn=5+s.wave*3;s.gap=Math.max(.35,1.5*Math.pow(.9,s.wave-1));s.spawnT=.5;showBanner('Wave '+s.wave)},
  hole(s,front){if(s.wave>=5&&Math.random()<.12)return HOLES.drain;let c=HOLES;if(front){const f=HOLES.filter(h=>Math.abs(wrapA(Math.atan2(-h.x,-h.z)-yaw*D2R))<1.4);if(f.length)c=f}return c[Math.random()*c.length|0]},
  event(s){const w=s.wave,r=Math.random(),h=this.hole(s,w===1);
@@ -770,29 +773,48 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   s.corpses.push({ro,gs,t:0});if(s.corpses.length>26){const c=s.corpses.shift();dropExtra(c.ro.m.g);dropExtra(c.gs)}},
  bite(s,ro){this.unlist(s,ro);dropExtra(ro.m.g);s.lives--;s.combo=0;hurt();shake=.55;biteSfx();
   const m=makeRoach(ro.type==='hisser'?'hisser':'crawler');m.g.remove(m.hit);m.hit.material.dispose();m.g.scale.setScalar(ro.type==='hisser'?.22:.32);m.g.rotation.set(-Math.PI/2,0,rnd(-.5,.5));m.g.position.set(rnd(-.25,.25),-.8,-.72);
-  camera.add(m.g);extras.push(m.g);s.faces.push({m,t:0});if(s.lives<=0)s.over=true},
+  camera.add(m.g);extras.push(m.g);s.faces.push({m,t:0});if(s.lives<=0&&s.dying<0)this.die(s)},
+ die(s){s.dying=0;s.toSpawn=0;s.pend=[];s.combo=0;hiss(3,0,.55);thump(55,.8,1);$('#banner').classList.remove('on')},
+ screenRoach(s){const d=rnd(.42,1.05),hh=d*Math.tan(camera.fov*D2R/2),hw=hh*camera.aspect,r=Math.random(),type=r<.14?'runner':r<.22?'nymph':r<.26?'hisser':'crawler',m=makeRoach(type);
+  m.g.remove(m.hit);m.hit.material.dispose();m.g.scale.setScalar(rnd(.3,.62)*hh);m.g.rotation.set(-Math.PI/2,0,0);
+  const w=new THREE.Group();w.add(m.g);const side=Math.random()*4|0,ex=hw*1.25,ey=hh*1.25;
+  const x=side<2?(side?ex:-ex):rnd(-hw,hw),y=side>=2?(side===2?ey:-ey):rnd(-hh,hh),tx=rnd(-hw*.75,hw*.75),ty=rnd(-hh*.75,hh*.75),L=Math.hypot(tx-x,ty-y),sp=rnd(.7,1.6)*hh;
+  w.position.set(x,y,-d);const R={w,m,vx:(tx-x)/L*sp,vy:(ty-y)/L*sp,t:rnd(0,5),go:L/sp,ph:0};w.rotation.z=Math.atan2(R.vy,R.vx)-Math.PI/2;camera.add(w);extras.push(w);s.swarm.push(R)},
+ finale(s,dt){const k=s.dying+=dt;
+  const want=Math.min(75,k*k*12+k*10);while(s.swarm.length<want)this.screenRoach(s);
+  for(const R of s.swarm){R.t+=dt;R.go-=dt;if(R.go<0&&Math.random()<dt*2.5){const a=Math.random()*7,sp=Math.hypot(R.vx,R.vy)*rnd(.4,.8);R.vx=Math.cos(a)*sp;R.vy=Math.sin(a)*sp;R.w.rotation.z=a-Math.PI/2}
+   R.w.position.x+=R.vx*dt;R.w.position.y+=R.vy*dt;
+   for(const L of R.m.legs){L.piv.rotation.y=L.base+Math.sin(R.t*42+L.grp*Math.PI)*.45*L.sd;L.fem.rotation.z=.55+Math.max(0,Math.cos(R.t*42+L.grp*Math.PI))*.4}
+   for(const A of R.m.ants)A.segs.forEach((sg,j)=>sg.rotation.x=.15+Math.sin(R.t*14+j+A.sd)*.15)}
+  pitch+=(-58-pitch)*Math.min(1,dt*1.6);roll+=(.5-roll)*Math.min(1,dt*1.2);shake=Math.max(shake,.12+k*.06);
+  if(AU.sk){AU.sk.gain.setTargetAtTime(Math.min(1.2,.5+k*.25),actx.currentTime,.1);AU.pan.pan.setTargetAtTime(Math.sin(k*3)*.4,actx.currentTime,.1)}
+  if(Math.random()<dt*5)burst(rnd(.05,.15),'bandpass',rnd(1500,4000),.35,1.5,rnd(-1,1));
+  if(k>2.1){flash.intensity=k>3.1?0:Math.random()<.45?0:2.3;bulbLight.intensity=0;bulbMat.emissiveIntensity=0}
+  $('#fade').style.opacity=clamp((k-2.5)/1.1,0,1);
+  $('#hudtop').style.opacity=$('#xh').style.opacity=k>.3?0:1;
+  if(k>3.9)s.over=true},
  mult:s=>Math.min(4,1+Math.floor(s.combo/5)*.5),
- click(s){s.shots++;scene.updateMatrixWorld();const t=aimHit(),ro=t&&t.userData.roach;
+ click(s){if(s.dying>=0)return;s.shots++;scene.updateMatrixWorld();const t=aimHit(),ro=t&&t.userData.roach;
   if(ro){s.hits++;$('#xh').classList.add('hit');xhT=.08;ro.hp--;if(ro.hp<=0)this.kill(s,ro);else{ro.fl=.15;ro.spd*=1.12;hiss(.4,this.pan(ro),.3);burst(.05,'bandpass',2000,.4)}}else s.combo=0},
  flicker(s,dt){s.boost=Math.max(0,s.boost-dt);s.fk-=dt;if(s.fk<=0){if(s.fseq>0){s.fseq--;s.fon=!s.fon;s.fk=rnd(.03,.14)}else{s.fon=true;s.fk=rnd(2,7)*(s.boost>0?.3:1);if(Math.random()<.6)s.fseq=(1+Math.random()*4|0)*2}}
   const on=s.fon?1:.04;bulbLight.intensity=1.25*on*(.93+Math.random()*.07);bulbMat.emissiveIntensity=1.6*on;if(AU.buzz)AU.buzz.gain.value=s.fon?(s.fseq>0?.035:.006):0},
- update(s,dt){if(AU.master)AU.master.gain.value=1;this.flicker(s,dt);
-  if(s.breakT>0){s.breakT-=dt;if(s.breakT<=0)this.nextWave(s)}
+ update(s,dt){if(AU.master)AU.master.gain.value=1;if(s.dying<0)this.flicker(s,dt);
+  if(s.dying>=0){}else if(s.breakT>0){s.breakT-=dt;if(s.breakT<=0)this.nextWave(s)}
   else if(s.toSpawn>0){s.spawnT-=dt;if(s.spawnT<=0){this.event(s);s.toSpawn--;s.spawnT=s.gap*rnd(.6,1.4)}}
-  else if(!s.list.length&&!s.pend.length){s.breakT=2.6;showBanner('Wave '+s.wave+' cleared');beep(880,.18,.05)}
+  else if(!s.list.length&&!s.pend.length&&s.dying<0){s.breakT=2.6;showBanner('Wave '+s.wave+' cleared');beep(880,.18,.05)}
   for(const p of s.pend.slice())if(s.time>=p.at){s.pend.splice(s.pend.indexOf(p),1);this.spawn(s,p.type,p.h)}
   let skW=0,skP=0,flyG=0,flyP=0;const y=yaw*D2R;
   for(const ro of s.list.slice()){ro.t+=dt;const T=ro.T,m=ro.m,d=Math.hypot(ro.x,ro.z);
    if(ro.state==='fly'){const py=FLOOR+ro.fy,dx=-ro.x,dy=-py,dz=-ro.z,L=Math.hypot(dx,dy,dz),v=ro.spd*2.3*dt;
     ro.x+=dx/L*v+Math.sin(ro.t*9)*.04;ro.z+=dz/L*v+Math.cos(ro.t*8)*.04;ro.fy=py+dy/L*v+Math.sin(ro.t*13)*.03-FLOOR;
     this.place(ro);m.g.lookAt(0,0,0);for(const W of m.wings)W.p.rotation.z=W.sd*(1+Math.sin(ro.t*70)*.5);for(const L2 of m.legs)L2.piv.rotation.y=L2.base+Math.sin(ro.t*20+L2.grp)*.3;
-    const d3=Math.hypot(ro.x,FLOOR+ro.fy,ro.z);flyG=Math.max(flyG,Math.max(0,1-d3/16));flyP=this.pan(ro);if(d3<1.3){this.bite(s,ro);if(s.over)break;continue}}
+    const d3=Math.hypot(ro.x,FLOOR+ro.fy,ro.z);flyG=Math.max(flyG,Math.max(0,1-d3/16));flyP=this.pan(ro);if(d3<1.3){if(s.dying>=0){this.unlist(s,ro);dropExtra(ro.m.g);continue}this.bite(s,ro);if(s.over)break;continue}}
    else{ro.bt-=dt;if(ro.bt<=0){if(T.freeze&&Math.random()<.32){ro.mul=0;ro.bt=rnd(.2,.7)}else{ro.mul=T.steady?1:rnd(.7,1.65);ro.bt=rnd(.25,.9);ro.jit=rnd(-.75,.75)*(T.steady?.3:1)}}
     const want=Math.atan2(-ro.x,-ro.z)+ro.jit*Math.min(1,d/5)+Math.sin(ro.t*3)*.12;ro.h+=wrapA(want-ro.h)*Math.min(1,dt*9);
-    const v=ro.spd*ro.mul*dt;ro.x+=Math.sin(ro.h)*v;ro.z+=Math.cos(ro.h)*v;m.g.rotation.y=ro.h;this.place(ro);
+    const v=ro.spd*(s.dying>=0?2.6:ro.mul)*dt;ro.x+=Math.sin(ro.h)*v;ro.z+=Math.cos(ro.h)*v;m.g.rotation.y=ro.h;this.place(ro);
     animRoach(m,ro,dt,ro.mul>0,ro.mul===0);
     if(T.fly&&d<11&&ro.mul>0){ro.state='fly';hiss(.25,this.pan(ro),.2);for(const W of m.wings)W.p.rotation.x=-.35}
-    if(d<1.5){this.bite(s,ro);if(s.over)break;continue}}
+    if(d<1.5){if(s.dying>=0){this.unlist(s,ro);dropExtra(ro.m.g);continue}this.bite(s,ro);if(s.over)break;continue}}
    if(ro.fl>0)ro.fl-=dt;m.mat.emissiveIntensity=ro.fl>0?.9:0;
    const wgt=Math.pow(Math.max(0,1-d/22),2)*T.s*(ro.mul>0?1:.25);skW+=wgt;skP+=wgt*this.pan(ro)}
   if(AU.sk){AU.sk.gain.setTargetAtTime(Math.min(.7,skW*.55),actx.currentTime,.08);AU.pan.pan.setTargetAtTime(clamp(skW?skP/skW:0,-1,1),actx.currentTime,.08);AU.fl.gain.setTargetAtTime(flyG*.6,actx.currentTime,.05);AU.fpan.pan.setTargetAtTime(clamp(flyP,-1,1),actx.currentTime,.05)}
@@ -800,7 +822,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
    if(c.t>18){s.corpses.splice(s.corpses.indexOf(c),1);dropExtra(c.ro.m.g);dropExtra(c.gs)}}
   for(const f of s.faces.slice()){f.t+=dt;f.m.g.position.y=-.8+f.t*2.7;f.m.g.position.x+=Math.sin(f.t*30)*.004;for(const L of f.m.legs){L.piv.rotation.y=L.base+Math.sin(f.t*45+L.grp*3)*.6;L.fem.rotation.z=.6+Math.sin(f.t*38+L.sd)*.5}
    for(const A of f.m.ants)A.segs.forEach((sg,k)=>sg.rotation.x=.2+Math.sin(f.t*25+k)*.25);if(f.t>.62){s.faces.splice(s.faces.indexOf(f),1);dropExtra(f.m.g)}}
-  drawRoachOv(s)},
+  if(s.dying>=0){this.finale(s,dt);clearOv2()}else drawRoachOv(s)},
  hud(s){const m=this.mult(s);$('#hname').textContent='Wave '+s.wave+' · '+fmtT(s.time);$('#htime').textContent=s.score;$('#hlab').textContent='Combo';$('#hscore').textContent=m>1?'×'+m:s.combo;$('#hinfo').textContent='♥'.repeat(Math.max(0,s.lives))||'–'},
  result(s){const a=s.shots?s.hits/s.shots:0;return{raw:s.score,score:s.score,wave:s.wave,main:s.score,stats:[['Wave reached',s.wave],['Roaches smashed',s.kills],['Accuracy',pct(a)],['Best combo',s.maxCombo],['Survived',fmtT(s.time)]]}}
 };
@@ -1014,7 +1036,7 @@ RENDER.roach=()=>{$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=
 ['#r-g','#r-dpi','#r-s'].forEach(x=>$(x).addEventListener('input',roachInfo));
 function startRoach(){roachInfo();runPlaylist({cm:cm360(settings.game,settings.sens,settings.dpi),queue:['roach'],dur:Infinity,info:'',onQuit:()=>showScreen('roach'),
  onDone:res=>{const r=res.roach,old=store.get('roachBest',null),pb=!old||r.score>old.score;if(pb)store.set('roachBest',{score:r.score,wave:r.wave});
-  $('#ro-wave').textContent=`Game over · wave ${r.wave}`;$('#ro-score').textContent=r.score;
+  $('#ro-wave').textContent=`Eaten alive · wave ${r.wave}`;$('#ro-score').textContent=r.score;
   $('#ro-pb').textContent=pb?(old?`New best! Previous: ${old.score}`:'First game: that\'s your best to beat.'):`Best: ${old.score}`;
   $('#ro-stats').innerHTML=r.stats.map(([a,b])=>`<div class="sc"><span>${a}</span><b class="num">${esc(b)}</b></div>`).join('');showScreen('roachover')}})}
 $('#r-start').onclick=startRoach;$('#ro-again').onclick=startRoach;
