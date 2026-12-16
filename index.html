@@ -227,6 +227,22 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
   </div>
 </div></section>
 
+<!-- CONFIRM DIALOG -->
+<style>
+#modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(3,5,9,.7);padding:16px}
+#modal.on{display:grid}
+#modal .card{max-width:440px;width:100%;border-color:#5a2633}
+#modal h3{margin:0 0 8px;font-size:22px}
+button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
+</style>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="card">
+    <h3 id="m-title"></h3>
+    <p class="mute" id="m-msg"></p>
+    <div class="row"><button class="pri" id="m-no"></button><button class="danger" id="m-yes"></button></div>
+  </div>
+</div>
+
 <!-- PAUSE -->
 <section class="screen" id="s-pause"><div class="wrap" style="max-width:520px;padding-top:12vh">
   <div class="card" style="text-align:center">
@@ -545,7 +561,13 @@ function nextTest(){const cm=F.queue[F.qi],idx=F.round*F.tests+F.qi+1,total=F.ro
    if(F.qi>=F.queue.length){F.center=clamp(estimate().cm,8,120);F.round++;F.factor=Math.sqrt(F.factor);if(F.round>=F.rounds){finishFinder();return}newRound()}
    showScreen('between')}})}
 $('#b-go').onclick=nextTest;
-$('#b-quit').onclick=()=>{F=null;showScreen('menu')};
+function ask(title,msg,yes,no,onYes){$('#m-title').textContent=title;$('#m-msg').textContent=msg;$('#m-yes').textContent=yes;$('#m-no').textContent=no;
+ const m=$('#modal'),close=()=>{m.classList.remove('on');document.removeEventListener('keydown',key)},key=e=>{if(e.key==='Escape')close()};
+ $('#m-no').onclick=close;$('#m-yes').onclick=()=>{close();onYes()};m.onclick=e=>{if(e.target===m)close()};
+ document.addEventListener('keydown',key);m.classList.add('on');$('#m-no').focus()}
+$('#b-quit').onclick=()=>{const done=F.data.length,total=F.rounds*F.tests;
+ ask('Abort the finder?',done?`You've finished ${done} of ${total} tests. Aborting throws away all of them and you'll have to start over.`:'You haven\'t played any tests yet. You can start again from the setup screen.',
+  'Yes, abort','Keep going',()=>{F=null;showScreen('menu')})};
 
 function finishFinder(){const e=estimate();const rec={date:Date.now(),game:F.game,dpi:F.dpi,style:F.style,cm:e.cm,start:F.start,tests:F.data.length};
  const h=store.get('history',[]);h.unshift(rec);store.set('history',h.slice(0,50));F.result=e;showScreen('results')}
