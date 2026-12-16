@@ -386,7 +386,7 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
         <div><b style="color:#d8a868">Runner</b><small>Small, fast, changes direction without warning. 150</small></div>
         <div><b style="color:#b07848">Nest swarm</b><small>Six nymphs burst out of one hole at once. 50 each</small></div>
         <div><b style="color:#ff4d6d">Hisser</b><small>Huge. Hisses, takes 4 hits, gets faster when hurt. 400</small></div>
-        <div><b style="color:#7fd1ff">Flyer</b><small>Crawls closer, then flies straight at your face. 250</small></div>
+        <div><b style="color:#7fd1ff">Flyer</b><small>Sits dead still on the floor or walls, twitches, then bursts into flight. Lands, waits, takes off again, or dives at your face. 250</small></div>
       </div>
       <p class="small mute">You fight back with a rubber slipper: click to slap. 5 lives. Hits in a row build a combo multiplier up to ×4; a missed click resets it. Waves get bigger and faster.</p>
     </div>
@@ -780,7 +780,7 @@ const ROACH={
  runner:{s:.62,speed:4.6,hp:1,pts:150,pal:'germ',wings:true},
  nymph:{s:.42,speed:3.8,hp:1,pts:50,pal:'nymph'},
  hisser:{s:2.2,speed:1.35,hp:4,pts:400,pal:'hiss',fat:true,steady:true},
- flyer:{s:.95,speed:3,hp:1,pts:250,pal:'amer',wings:true,fly:true,freeze:true}
+ flyer:{s:1.15,speed:3,hp:1,pts:250,pal:'amer',wings:true,fly:true,freeze:true}
 };
 const PAL={amer:{body:'#43200c',band:'#1c0a03',light:'#6e3a16',pron:['#2a1206','#c9a25a'],wing:'#7a3a14'},
  germ:{body:'#6e4822',band:'#3a220c',light:'#9a7444',pron:['#2e1a06','#c8a070'],wing:'#a8783c'},
@@ -852,20 +852,55 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
  hole(s,front){if(s.wave>=5&&Math.random()<.12)return HOLES.drain;let c=HOLES;if(front){const f=HOLES.filter(h=>Math.abs(wrapA(Math.atan2(-h.x,-h.z)-yaw*D2R))<1.4);if(f.length)c=f}return c[Math.random()*c.length|0]},
  event(s){const w=s.wave,r=Math.random(),h=this.hole(s,w===1);
   if(w>=3&&r<.16){for(let k=0;k<6;k++)s.pend.push({type:'nymph',h,at:s.time+k*.14});return}
-  const type=w>=4&&r<.3?'flyer':w>=3&&r<.42&&s.list.filter(x=>x.type==='hisser').length<1+(w>>2)?'hisser':w>=2&&r<.66?'runner':'crawler';this.spawn(s,type,h)},
+  const type=w>=2&&r<.3?'flyer':w>=3&&r<.42&&s.list.filter(x=>x.type==='hisser').length<1+(w>>2)?'hisser':w>=2&&r<.66?'runner':'crawler';this.spawn(s,type,h)},
  spawn(s,type,h){const T=ROACH[type],m=makeRoach(type),x=h.x+rnd(-.3,.3),z=h.z+rnd(-.3,.3);
   const ro={type,T,m,x,z,fy:0,h:Math.atan2(-x,-z),hp:T.hp,t:rnd(0,9),ph:0,bt:0,mul:1,jit:0,spd:T.speed*(1+.06*(s.wave-1))*rnd(.9,1.1),fl:0,state:'crawl'};
   m.hit.userData.roach=ro;addExtra(m.g);targets.push(m.hit);s.list.push(ro);this.place(ro);
+  if(T.fly){ro.crawlFor=rnd(1.5,4.5);if(Math.random()<.5){const w=this.wallPoint(rnd(0,7),rnd(1.5,6.5));ro.x=w.p.x;ro.z=w.p.z;ro.fy=w.p.y-FLOOR;this.orient(ro,w.n);this.standby(s,ro,w.n,true)}}
   if(type==='hisser'){hiss(1.3,this.pan(ro),.4);s.boost=5;sting('hisser')}},
+ /* flyers: freeze on floor or wall, twitch, then burst into erratic flight */
+ wallPoint(ang,h){const dx=Math.sin(ang),dz=Math.cos(ang),k=(ROOM-.06)/Math.max(Math.abs(dx),Math.abs(dz)),x=dx*k,z=dz*k;
+  const n=Math.abs(dx)>Math.abs(dz)?new THREE.Vector3(-Math.sign(dx),0,0):new THREE.Vector3(0,0,-Math.sign(dz));return{p:new THREE.Vector3(x,FLOOR+h,z),n}},
+ orient(ro,n){const g=ro.m.g;g.position.set(ro.x,FLOOR+ro.fy,ro.z);
+  if(n.y>.5){g.rotation.set(0,ro.h=rnd(0,7),0);return}
+  const up=new THREE.Vector3(0,1,0),side=new THREE.Vector3().crossVectors(n,up),a=rnd(-1.1,1.1),Z=up.clone().multiplyScalar(Math.cos(a)).addScaledVector(side,Math.sin(a)).normalize(),X=new THREE.Vector3().crossVectors(n,Z);
+  g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,n,Z))},
+ standby(s,ro,n,long){ro.state='standby';ro.n=n;ro.sbT=0;ro.ticked=false;ro.mul=0;ro.sb=(long?rnd(2.5,5):rnd(1.2,3.4))*Math.max(.45,1-(s.wave-2)*.07);for(const W of ro.m.wings){W.p.rotation.x=0;W.p.rotation.z=0}},
+ takeoff(s,ro){ro.state='fly';ro.hops=0;ro.dive=false;ro.p=new THREE.Vector3(ro.x,FLOOR+ro.fy,ro.z);ro.v=ro.n.clone().multiplyScalar(4).add(new THREE.Vector3(rnd(-1.5,1.5),2.5,rnd(-1.5,1.5)));ro.jt=0;ro.jv=new THREE.Vector3();
+  for(const W of ro.m.wings)W.p.rotation.x=-.35;const p=this.pan(ro);burst(.25,'bandpass',380,.5,2,p);hiss(.2,p,.15);this.nextWp(s,ro)},
+ nextWp(s,ro){ro.hops++;const r=Math.random(),dv=.15+s.wave*.03+ro.hops*.12;ro.land=false;
+  if(ro.hops>4||r<dv){ro.dive=true;hiss(.3,this.pan(ro),.25);return}
+  const pa=Math.atan2(ro.p.x,ro.p.z);
+  if(r<dv+.32){ro.land=true;if(Math.random()<.5){const a=pa+rnd(-.9,.9),rad=rnd(5,11);ro.wp=new THREE.Vector3(Math.sin(a)*rad,FLOOR+.02,Math.cos(a)*rad);ro.ln=new THREE.Vector3(0,1,0)}
+   else{const w=this.wallPoint(pa+rnd(-.7,.7),rnd(1.5,6.5));ro.wp=w.p;ro.ln=w.n}return}
+  const toP=new THREE.Vector3(-ro.p.x,0,-ro.p.z).normalize();ro.wp=ro.p.clone().addScaledVector(toP,rnd(3,7)).add(new THREE.Vector3(rnd(-3.5,3.5),0,rnd(-3.5,3.5)));
+  ro.wp.y=FLOOR+rnd(1.2,5.5);ro.wp.x=clamp(ro.wp.x,-ROOM+1,ROOM-1);ro.wp.z=clamp(ro.wp.z,-ROOM+1,ROOM-1)},
+ flyer(s,ro,dt){const m=ro.m;
+  if(ro.state==='standby'){ro.sbT+=dt;animRoach(m,ro,dt,false,true);const left=ro.sb-ro.sbT;
+   for(const W of m.wings)W.p.rotation.z=left<.55?W.sd*(.18+Math.sin(ro.t*45)*.14):0;
+   if(left<.55&&!ro.ticked){ro.ticked=true;chitter(this.pan(ro),1)}
+   if(left<=0)this.takeoff(s,ro);return 0}
+  const tgt=ro.dive?new THREE.Vector3(0,-.15,0):ro.wp,dir=tgt.clone().sub(ro.p),dist=dir.length(),sp=ro.spd*(ro.dive?2.6:2.1);
+  ro.jt-=dt;if(ro.jt<=0){ro.jt=rnd(.12,.4);ro.jv.set(rnd(-1,1),rnd(-.7,.9),rnd(-1,1)).multiplyScalar(sp*(ro.dive?.5:.9))}
+  const des=dir.multiplyScalar(sp/Math.max(dist,.001)).add(ro.jv);ro.v.lerp(des,Math.min(1,dt*(ro.dive?5:3.5)));
+  ro.p.addScaledVector(ro.v,dt);ro.p.x=clamp(ro.p.x,-ROOM+.3,ROOM-.3);ro.p.z=clamp(ro.p.z,-ROOM+.3,ROOM-.3);ro.p.y=clamp(ro.p.y,FLOOR+.15,CEIL-.4);
+  ro.x=ro.p.x;ro.z=ro.p.z;ro.fy=ro.p.y-FLOOR;m.g.position.copy(ro.p);m.g.lookAt(ro.p.x+ro.v.x,ro.p.y+ro.v.y,ro.p.z+ro.v.z);
+  for(const W of m.wings)W.p.rotation.z=W.sd*(1+Math.sin(ro.t*70)*.5);for(const L of m.legs)L.piv.rotation.y=L.base+Math.sin(ro.t*20+L.grp)*.3;
+  if(ro.dive){if(ro.p.length()<1.3){if(s.dying>=0){this.unlist(s,ro);dropExtra(m.g);return 1}this.bite(s,ro);return 1}}
+  else if(tgt.distanceTo(ro.p)<.7){if(ro.land){ro.p.copy(ro.wp);ro.x=ro.p.x;ro.z=ro.p.z;ro.fy=ro.p.y-FLOOR;this.orient(ro,ro.ln);burst(.04,'bandpass',1500,.2,2,this.pan(ro));this.standby(s,ro,ro.ln)}else this.nextWp(s,ro)}
+  return 0},
  pan(ro){const y=yaw*D2R,d=Math.hypot(ro.x,ro.z)||1;return(ro.x*Math.cos(y)-ro.z*Math.sin(y))/d},
  place(ro){ro.m.g.position.set(ro.x,FLOOR+ro.fy,ro.z)},
  unlist(s,ro){s.list.splice(s.list.indexOf(ro),1);ro.m.g.remove(ro.m.hit);removeTarget(ro.m.hit)},
- kill(s,ro){const m0=this.mult(s);s.combo++;if(this.mult(s)>m0)setTimeout(()=>comboDing((this.mult(s)-1)*2),90);if(ro.state==='fly')setTimeout(()=>thudFall(this.pan(ro)),220);s.maxCombo=Math.max(s.maxCombo,s.combo);s.score+=Math.round(ro.T.pts*this.mult(s));s.kills++;crunch(this.pan(ro));this.unlist(s,ro);
-  const g=ro.m.g;ro.fy=0;g.rotation.set(0,ro.h+rnd(-.6,.6),0);g.position.set(ro.x,FLOOR+.01,ro.z);g.scale.y*=.3;ro.m.mat.color.multiplyScalar(.6);ro.m.mat.emissiveIntensity=0;
+ kill(s,ro){const m0=this.mult(s);s.combo++;if(this.mult(s)>m0)setTimeout(()=>comboDing((this.mult(s)-1)*2),90);s.maxCombo=Math.max(s.maxCombo,s.combo);s.score+=Math.round(ro.T.pts*this.mult(s));s.kills++;crunch(this.pan(ro));this.unlist(s,ro);
+  const g=ro.m.g;ro.m.mat.color.multiplyScalar(.6);ro.m.mat.emissiveIntensity=0;
+  if(ro.fy>.3){const c={ro,gs:null,t:0,fall:{y:FLOOR+ro.fy,vy:ro.state==='fly'?ro.v.y*.3:0,vx:ro.state==='fly'?ro.v.x*.3:0,vz:ro.state==='fly'?ro.v.z*.3:0,spin:rnd(6,12)}};for(const W of ro.m.wings)W.p.rotation.set(0,0,0);s.corpses.push(c);return}
+  this.splat(s,ro,null)},
+ splat(s,ro,c){const g=ro.m.g;ro.fy=0;g.rotation.set(0,(ro.h||0)+rnd(-.6,.6),0);g.position.set(ro.x,FLOOR+.01,ro.z);g.scale.y*=.3;
   const gs=new THREE.Group(),sm=new THREE.Mesh(RG.goo,smearMat);sm.rotation.x=-Math.PI/2;sm.scale.set(.95,1.2,1);gs.add(sm);
   for(let i=0;i<6;i++){const b=new THREE.Mesh(RG.goo,gooMat);b.rotation.x=-Math.PI/2;const a=rnd(0,7),r=i?rnd(.3,.9):0;b.position.set(Math.cos(a)*r,.004,Math.sin(a)*r);b.scale.setScalar(i?rnd(.07,.18):.38);gs.add(b)}
   gs.position.set(ro.x,FLOOR+.012,ro.z);gs.scale.setScalar(ro.T.s*1.25);addExtra(gs);
-  s.corpses.push({ro,gs,t:0});if(s.corpses.length>26){const c=s.corpses.shift();dropExtra(c.ro.m.g);dropExtra(c.gs)}},
+  if(c){c.gs=gs;c.t=0}else s.corpses.push({ro,gs,t:0});if(s.corpses.length>26){const o=s.corpses.shift();dropExtra(o.ro.m.g);if(o.gs)dropExtra(o.gs)}},
  bite(s,ro){this.unlist(s,ro);dropExtra(ro.m.g);s.lives--;s.combo=0;hurt();shake=.55;biteSfx();
   const m=makeRoach(ro.type==='hisser'?'hisser':'crawler');m.g.remove(m.hit);m.hit.material.dispose();m.g.scale.setScalar(ro.type==='hisser'?.22:.32);m.g.rotation.set(-Math.PI/2,0,rnd(-.5,.5));m.g.position.set(rnd(-.25,.25),-.8,-.72);
   camera.add(m.g);extras.push(m.g);s.faces.push({m,t:0});if(s.lives<=0&&s.dying<0)this.die(s)},
@@ -903,23 +938,24 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   for(const p of s.pend.slice())if(s.time>=p.at){s.pend.splice(s.pend.indexOf(p),1);this.spawn(s,p.type,p.h)}
   let skW=0,skP=0,flyG=0,flyP=0,dz=0;const y=yaw*D2R;
   for(const ro of s.list.slice()){ro.t+=dt;const T=ro.T,m=ro.m,d=Math.hypot(ro.x,ro.z);
-   if(ro.state==='fly'){const py=FLOOR+ro.fy,dx=-ro.x,dy=-py,dz=-ro.z,L=Math.hypot(dx,dy,dz),v=ro.spd*2.3*dt;
-    ro.x+=dx/L*v+Math.sin(ro.t*9)*.04;ro.z+=dz/L*v+Math.cos(ro.t*8)*.04;ro.fy=py+dy/L*v+Math.sin(ro.t*13)*.03-FLOOR;
-    this.place(ro);m.g.lookAt(0,0,0);for(const W of m.wings)W.p.rotation.z=W.sd*(1+Math.sin(ro.t*70)*.5);for(const L2 of m.legs)L2.piv.rotation.y=L2.base+Math.sin(ro.t*20+L2.grp)*.3;
-    const d3=Math.hypot(ro.x,FLOOR+ro.fy,ro.z);flyG=Math.max(flyG,Math.max(0,1-d3/16));flyP=this.pan(ro);if(d3<1.3){if(s.dying>=0){this.unlist(s,ro);dropExtra(ro.m.g);continue}this.bite(s,ro);if(s.over)break;continue}}
+   if(T.fly&&ro.state!=='crawl'){if(this.flyer(s,ro,dt)){if(s.over)break;continue}
+    if(ro.state==='fly'){const d3=ro.p.length();flyG=Math.max(flyG,Math.max(0,1-d3/16));flyP=this.pan(ro)}}
    else{ro.bt-=dt;if(ro.bt<=0){if(T.freeze&&Math.random()<.32){ro.mul=0;ro.bt=rnd(.2,.7)}else{ro.mul=T.steady?1:rnd(.7,1.65);ro.bt=rnd(.25,.9);ro.jit=rnd(-.75,.75)*(T.steady?.3:1)}}
     const want=Math.atan2(-ro.x,-ro.z)+ro.jit*Math.min(1,d/5)+Math.sin(ro.t*3)*.12;ro.h+=wrapA(want-ro.h)*Math.min(1,dt*9);
     const v=ro.spd*(s.dying>=0?2.6:ro.mul)*dt;ro.x+=Math.sin(ro.h)*v;ro.z+=Math.cos(ro.h)*v;m.g.rotation.y=ro.h;this.place(ro);
     animRoach(m,ro,dt,ro.mul>0,ro.mul===0);
-    if(T.fly&&d<11&&ro.mul>0){ro.state='fly';hiss(.25,this.pan(ro),.2);for(const W of m.wings)W.p.rotation.x=-.35}
+    if(T.fly&&(ro.t>ro.crawlFor||d<12)){this.standby(s,ro,new THREE.Vector3(0,1,0))}
     if(d<1.5){if(s.dying>=0){this.unlist(s,ro);dropExtra(ro.m.g);continue}this.bite(s,ro);if(s.over)break;continue}}
    if(ro.fl>0)ro.fl-=dt;m.mat.emissiveIntensity=ro.fl>0?.9:0;
    if(d<7&&Math.random()<dt*.7)chitter(this.pan(ro),1-d/7);
    const wgt=Math.pow(Math.max(0,1-d/22),2)*T.s*(ro.mul>0?1:.25);skW+=wgt;skP+=wgt*this.pan(ro);dz+=Math.pow(Math.max(0,1-d/14),1.5)*T.s}
   if(s.dying<0)MUS.int=clamp(dz/2.2+(s.wave-1)*.05+(5-s.lives)*.04,0,1);
   if(AU.sk){AU.sk.gain.setTargetAtTime(Math.min(.7,skW*.55),actx.currentTime,.08);AU.pan.pan.setTargetAtTime(clamp(skW?skP/skW:0,-1,1),actx.currentTime,.08);AU.fl.gain.setTargetAtTime(flyG*.6,actx.currentTime,.05);AU.fpan.pan.setTargetAtTime(clamp(flyP,-1,1),actx.currentTime,.05)}
-  for(const c of s.corpses.slice()){c.t+=dt;if(c.t<1.8)for(const L of c.ro.m.legs){L.piv.rotation.y=L.base+Math.sin(c.t*40+L.grp*2+L.sd)*.4*(1-c.t/1.8);L.fem.rotation.z=.9+Math.sin(c.t*33+L.sd)*.3*(1-c.t/1.8)}
-   if(c.t>18){s.corpses.splice(s.corpses.indexOf(c),1);dropExtra(c.ro.m.g);dropExtra(c.gs)}}
+  for(const c of s.corpses.slice()){if(c.fall){const f=c.fall,g=c.ro.m.g;f.vy-=22*dt;f.y+=f.vy*dt;c.ro.x=clamp(c.ro.x+f.vx*dt,-ROOM+.4,ROOM-.4);c.ro.z=clamp(c.ro.z+f.vz*dt,-ROOM+.4,ROOM-.4);
+    g.position.set(c.ro.x,f.y,c.ro.z);g.rotation.x+=f.spin*dt;g.rotation.z+=f.spin*.6*dt;
+    if(f.y<=FLOOR+.02){c.fall=null;thudFall(this.pan(c.ro));this.splat(s,c.ro,c)}continue}
+   c.t+=dt;if(c.t<1.8)for(const L of c.ro.m.legs){L.piv.rotation.y=L.base+Math.sin(c.t*40+L.grp*2+L.sd)*.4*(1-c.t/1.8);L.fem.rotation.z=.9+Math.sin(c.t*33+L.sd)*.3*(1-c.t/1.8)}
+   if(c.t>18){s.corpses.splice(s.corpses.indexOf(c),1);dropExtra(c.ro.m.g);if(c.gs)dropExtra(c.gs)}}
   for(const f of s.faces.slice()){f.t+=dt;f.m.g.position.y=-.8+f.t*2.7;f.m.g.position.x+=Math.sin(f.t*30)*.004;for(const L of f.m.legs){L.piv.rotation.y=L.base+Math.sin(f.t*45+L.grp*3)*.6;L.fem.rotation.z=.6+Math.sin(f.t*38+L.sd)*.5}
    for(const A of f.m.ants)A.segs.forEach((sg,k)=>sg.rotation.x=.2+Math.sin(f.t*25+k)*.25);if(f.t>.62){s.faces.splice(s.faces.indexOf(f),1);dropExtra(f.m.g)}}
   if(s.dying>=0){this.finale(s,dt);clearOv2()}else drawRoachOv(s)},
