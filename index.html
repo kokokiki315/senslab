@@ -105,11 +105,22 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 #fade{position:absolute;inset:0;background:#000;opacity:0}
 #fps{position:absolute;top:18px;right:max(18px,env(safe-area-inset-right));font:600 13px/1 "Chakra Petch",monospace;color:#9fe8c4;background:rgba(8,11,18,.6);border:1px solid var(--line);border-radius:8px;padding:6px 9px;display:none}
 #fps.on{display:block}#fps.bad{color:#ff8a8a}
+#boss{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:min(460px,70vw);text-align:center;display:none}
+#boss.on{display:block}
+#boss small{font:700 13px/1 "Chakra Petch";letter-spacing:.18em;color:#ff9ad8;text-shadow:0 0 10px rgba(255,77,210,.6)}
+#boss i{display:block;height:10px;margin-top:6px;background:rgba(20,6,14,.8);border:1px solid #6a2350;border-radius:6px;overflow:hidden}
+#boss b{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4dd2,#ff9a4d);transition:width .15s}
+#ach{position:absolute;top:64px;right:max(18px,env(safe-area-inset-right));display:flex;gap:10px;align-items:center;background:rgba(10,8,5,.9);border:1px solid #ffc94d;border-radius:12px;padding:10px 14px;color:#f4ead2;font-size:14px;max-width:min(340px,80vw);opacity:0;transform:translateX(20px);transition:opacity .3s,transform .3s}
+#ach.on{opacity:1;transform:none}
+#ach b{display:block;font-family:"Chakra Petch";color:#ffc94d;font-size:15px}
+#ach .medal{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#ffc94d 45%,#9a6a10);box-shadow:0 0 14px rgba(255,201,77,.6)}
+@media (max-width:700px){#boss{top:66px}}
+@media (max-height:560px){#boss{top:86px;width:min(380px,50vw)}#boss small{font-size:11px}#boss i{height:7px;margin-top:3px}#ach{top:60px;padding:6px 10px;font-size:12px;gap:8px}#ach b{font-size:13px}#ach .medal{width:22px;height:22px}}
 #tip{position:absolute;left:50%;bottom:calc(min(74px,11vh)*2 + 46px);transform:translate(-50%,10px);max-width:min(640px,86vw);display:flex;gap:12px;align-items:center;background:rgba(10,8,5,.86);border:1px solid #6b5420;border-radius:14px;padding:12px 18px;color:#f4ead2;font-size:16px;line-height:1.35;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #tip.on{opacity:1;transform:translate(-50%,0)}
 #tipk{flex:none;font-family:"Chakra Petch";color:#1a1200;background:#ffc94d;border-radius:8px;padding:4px 9px;font-size:13px}
 #tipk:empty{display:none}
-@media (max-height:560px){#tip{bottom:auto;top:84px;font-size:14px;padding:9px 14px}}
+@media (max-height:560px){#banner{top:53%;font-size:clamp(26px,5vw,44px)}#tip{bottom:auto;top:120px;font-size:13px;padding:7px 12px;max-width:min(640px,72vw)}}
 #tc,.tbtn,#t-pause,#rotate,.touch-only{display:none}
 .touch .pc-only{display:none!important}
 .touch .touch-only{display:block}
@@ -131,6 +142,8 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
   </div>
   <canvas id="ov"></canvas>
   <div id="banner"></div>
+  <div id="boss"><small>THE QUEEN</small><i><b id="bossbar"></b></i></div>
+  <div id="ach"><span class="medal"></span><span><small class="mute">Achievement unlocked</small><b id="achn"></b><span id="achd" class="small"></span></span></div>
   <div id="flash"></div>
   <div id="fade"></div>
   <div id="tc"></div>
@@ -401,6 +414,18 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
 .legend div{background:#0b0f18;border:1px solid var(--line);border-radius:12px;padding:12px}
 .legend b{display:block;font-family:"Chakra Petch"}
 .legend small{color:var(--mute)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.achs div{display:flex;gap:10px;align-items:flex-start;background:#0b0f18;border:1px solid var(--line);border-radius:12px;padding:10px 12px;opacity:.45}
+.achs div.got{opacity:1;border-color:#6b5420;background:linear-gradient(135deg,#2a1f08,#0b0f18 70%)}
+.achs i{flex:none;width:22px;height:22px;border-radius:50%;margin-top:2px;background:#232c3f}
+.achs .got i{background:radial-gradient(circle at 35% 30%,#fff1b8,#ffc94d 45%,#9a6a10)}
+.achs b{display:block;font-family:"Chakra Petch";font-size:15px}.achs small{color:var(--mute);font-size:12px;line-height:1.3;display:block}
+.lbt td:first-child{width:2.2em;color:var(--mute)}.lbt td{vertical-align:middle}.lbt .nm{font-weight:600;overflow-wrap:anywhere}.lbt .ss{font-size:13px;color:#cfc4ae;line-height:1.3}.lbt .ss small{display:block;color:var(--mute);font-size:11px}
+.lbt th{font-size:12px;padding:6px 10px}
+@media (max-width:520px){.lbt .wv{display:none}}.lbt tr.me td{color:#ffc94d;font-weight:600}
+.tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{min-height:34px;padding:6px 12px;font-size:13px;background:transparent}.tabs button.on{border-color:#ffc94d;color:#ffc94d}
+#ro-card{width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:18px 0 10px;aspect-ratio:1200/630;background:#0b0f18}
+#ro-new:empty{display:none}#ro-new{margin-top:14px}
 </style>
 <section class="screen" id="s-roach"><div class="wrap">
   <div class="top"><div class="logo"><i></i>Roach Rush</div><button class="ghost" data-go="menu">Back</button></div>
@@ -414,6 +439,7 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
         <div><b style="color:#b07848">Nest swarm</b><small>Six nymphs burst out of one hole at once. 50 each</small></div>
         <div><b style="color:#ff4d6d">Hisser</b><small>Huge. Hisses, takes 4 hits, gets faster when hurt. 400</small></div>
         <div><b style="color:#7fd1ff">Flyer</b><small>Sits dead still on the floor or walls, twitches, then bursts into flight. Lands, waits, takes off again, or dives at your face. 250</small></div>
+        <div><b style="color:#ff7ad9">The Queen</b><small>Boss every 5 waves. Circles you, births nymphs and lays egg sacs. Smash the sacs before they hatch. 3000</small></div>
       </div>
       <p class="small mute">You fight back with a rubber slipper: click to slap. 5 lives, and you get one back each time you clear a wave. Hits in a row build a combo multiplier up to ×4; a missed click resets it. Waves get bigger and faster.</p>
     </div>
@@ -436,6 +462,10 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
       <button class="ghost" id="r-tut" style="width:100%;margin-top:4px">Replay the tutorial next game</button>
     </div>
   </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3 style="margin-top:0" id="r-lbh">Leaderboard</h3><div class="tabs lbtabs"><button data-lb="all" class="on">All time</button><button data-lb="week">This week</button></div><div id="r-lb"></div></div>
+    <div class="card"><h3 style="margin-top:0">Achievements <span class="mute small" id="r-achn"></span></h3><div class="achs" id="r-ach"></div></div>
+  </div>
 </div></section>
 <section class="screen" id="s-roachover"><div class="wrap" style="max-width:640px">
   <div class="card">
@@ -444,6 +474,16 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
     <p id="ro-pb"></p>
     <div id="ro-stats"></div>
     <div class="row" style="margin-top:18px"><button class="pri" id="ro-again" style="background:#ffc94d;border-color:#ffc94d;color:#1a1200">Play again</button><button data-go="roach">Change sensitivity</button><button class="ghost" data-go="menu">Menu</button></div>
+    <div id="ro-new"></div>
+    <img id="ro-card" alt="Your Roach Rush result card">
+    <div class="row"><button id="ro-share">Share</button><button class="ghost" id="ro-x">Post on X</button><button class="ghost" id="ro-save">Save image</button><span class="mute small" id="ro-smsg"></span></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0" id="ro-lbh">Leaderboard</h3>
+    <div class="row" id="ro-submit" style="margin-bottom:8px"><input type="text" id="ro-name" maxlength="16" placeholder="Your name" autocomplete="nickname" style="flex:1 1 180px;width:auto"><button id="ro-send" style="background:#ffc94d;border-color:#ffc94d;color:#1a1200">Submit score</button></div>
+    <p class="mute small" id="ro-lbmsg" style="margin:0 0 8px"></p>
+    <div class="tabs lbtabs"><button data-lb="all" class="on">All time</button><button data-lb="week">This week</button></div>
+    <div id="ro-lb"></div>
   </div>
 </div></section>
 
@@ -544,6 +584,10 @@ const gameOpts=sel=>GAMES.map(g=>`<option value="${g.id}"${g.id===sel?' selected
 /* ---------- settings ---------- */
 const settings=Object.assign({game:'cs2',dpi:800,sens:1.5,fov:103,style:'wrist',sound:true,xh:'#3dffa8',blind:true,mode:'standard',scen:['grid','track'],tScen:'grid',tDur:60,nosens:false,fovMode:'game',countScale:1,calRuns:[]},store.get('settings',{}));
 const save=()=>store.set('settings',settings);
+/* Online leaderboard (Supabase). Paste your project URL and anon public key to turn it on; see supabase/README.md.
+   Left empty, the leaderboard shows this browser's own best runs. */
+const LB={url:'https://lcowosgxfvxxvxxdvngb.supabase.co',key:'sb_publishable_ShkcPJTrUs-DS6SnB3EYmQ_6osZqy_L'};
+const SITE=(document.querySelector('link[rel=canonical]')||{}).href||location.href;
 const TOUCH=matchMedia('(pointer: coarse)').matches&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);
 if(TOUCH)document.body.classList.add('touch');
 
@@ -837,12 +881,15 @@ const ROACH={
  runner:{s:.62,speed:4.1,hp:1,pts:150,pal:'germ',wings:true},
  nymph:{s:.42,speed:3.8,hp:1,pts:50,pal:'nymph'},
  hisser:{s:2.2,speed:1.35,hp:4,pts:400,pal:'hiss',fat:true,steady:true},
- flyer:{s:1.15,speed:3,hp:1,pts:250,pal:'amer',wings:true,fly:true,freeze:true}
+ flyer:{s:1.15,speed:3,hp:1,pts:250,pal:'amer',wings:true,fly:true,freeze:true},
+ queen:{s:3.1,speed:1.15,hp:14,pts:3000,pal:'queen',wings:true,fat:true,steady:true,boss:true},
+ egg:{s:.7,speed:0,hp:1,pts:80,egg:true}
 };
 const PAL={amer:{body:'#43200c',band:'#1c0a03',light:'#6e3a16',pron:['#2a1206','#c9a25a'],wing:'#7a3a14'},
  germ:{body:'#6e4822',band:'#3a220c',light:'#9a7444',pron:['#2e1a06','#c8a070'],wing:'#a8783c'},
  nymph:{body:'#3a2414',band:'#140a04',light:'#6a4a30',pron:['#140a04','#5a3a22']},
- hiss:{body:'#2a0f06',band:'#080302',light:'#4a2410',pron:['#0c0403','#3a1a0c']}};
+ hiss:{body:'#2a0f06',band:'#080302',light:'#4a2410',pron:['#0c0403','#3a1a0c']},
+ queen:{body:'#3e0e22',band:'#12030a',light:'#8a2a4a',pron:['#1a0510','#d8a04a'],wing:'#5c1a34'}};
 function abdTex(P){const[c,g]=cnv(256,256);g.fillStyle=P.body;g.fillRect(0,0,256,256);
  for(let k=0;k<10;k++){const y=k*25.6;g.fillStyle=P.band;g.fillRect(0,y,256,4);g.fillStyle=P.light;g.globalAlpha=.2;g.fillRect(0,y+4,256,5);g.globalAlpha=1}
  const s=g.createLinearGradient(0,0,256,0);s.addColorStop(0,'rgba(0,0,0,.45)');s.addColorStop(.5,'rgba(0,0,0,0)');s.addColorStop(1,'rgba(0,0,0,.45)');g.fillStyle=s;g.fillRect(0,0,256,256);speckle(g,256,256,500,.3);return mkTex(c)}
@@ -878,6 +925,13 @@ function makeRoach(type){const T=ROACH[type],M=roachMats(T.pal),g=new THREE.Grou
  for(const sd of[-1,1]){const c=new THREE.Mesh(RG.cone,M.leg);c.scale.set(.16,.04,.04);c.position.set(sd*.05,.13,-.64);c.rotation.y=Math.PI/2-sd*.35;g.add(c)}
  const hit=new THREE.Mesh(RG.hit,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hit.scale.setScalar(.82);hit.position.y=.22;g.add(hit);
  g.scale.setScalar(T.s*1.25);return{g,mat,legs,ants,wings,hit}}
+function makeEgg(){const g=new THREE.Group(),mat=new THREE.MeshPhysicalMaterial({color:0x8a6a3e,roughness:.42,clearcoat:.55,clearcoatRoughness:.3,emissive:0xff2a00,emissiveIntensity:0,transparent:true,opacity:.93});
+ const core=new THREE.Mesh(RG.ball,mat);core.userData.own=true;core.scale.set(.5,.36,.62);core.position.y=.3;core.castShadow=true;g.add(core);
+ const lumps=new THREE.Group();lumps.position.y=.3;g.add(lumps);
+ for(let i=0;i<8;i++){const b=new THREE.Mesh(RG.ball,mat),a=i/8*6.28+rnd(-.2,.2);b.scale.set(.2,.22,.26);b.position.set(Math.cos(a)*.36,rnd(-.08,.1),Math.sin(a)*.46);lumps.add(b)}
+ for(let i=0;i<5;i++){const v=new THREE.Mesh(RG.ball,eyeMat);v.scale.setScalar(.035);const a=rnd(0,6.28);v.position.set(Math.cos(a)*.3,.5,Math.sin(a)*.36);g.add(v)}
+ const hit=new THREE.Mesh(RG.hit,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hit.scale.setScalar(.8);hit.position.y=.3;g.add(hit);
+ g.scale.setScalar(ROACH.egg.s*1.25);return{g,mat,legs:[],ants:[],wings:[],hit,core,lumps}}
 function animRoach(m,ro,dt,walking,frozen){ro.ph+=dt*(walking?ro.spd*ro.mul*7:0);
  for(const L of m.legs){const o=L.grp?Math.PI:0,sw=Math.sin(ro.ph+o);L.piv.rotation.y=L.base-(walking?sw*.32*L.sd:0);L.fem.rotation.z=.55+(walking?Math.max(0,-Math.cos(ro.ph+o))*.35:0)}
  for(const A of m.ants)A.segs.forEach((s,k)=>{s.rotation.x=.12+Math.sin(ro.t*(frozen?11:4)+k*.7+A.sd)*(frozen?.13:.06);s.rotation.z=Math.cos(ro.t*(frozen?7:3)+k)*.05*A.sd})}
@@ -893,13 +947,15 @@ const TIPS={
  done:['Ready','Wave 1 cleared. From here they come faster, from every side. Good luck.'],
  flyer:['Flyer','A flyer freezes on the floor or a wall, twitches, then takes off. Slap it while it\'s sitting still.'],
  hisser:['Hisser','That hiss is a Hisser: huge, slow, takes 4 hits and speeds up when hurt.'],
- nymph:['Swarm','A nest swarm! Six babies at once. Sweep across them fast.']};
+ nymph:['Swarm','A nest swarm! Six babies at once. Sweep across them fast.'],
+ queen:['Boss','The Queen! Smash her egg sacs before they hatch, then take her down.'],
+ egg:['Egg sac','Egg sacs hatch into nymphs after a few seconds. They pulse faster just before they burst.']};
 function tip(name,ms){const t=TIPS[name];showTip(t[0],t[1],ms)}
 let bT;function showBanner(t,ms=1400){const b=$('#banner');b.textContent=t;b.classList.add('on');clearTimeout(bT);bT=setTimeout(()=>b.classList.remove('on'),ms)}
 function hurt(){const f=$('#flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')))}
 const ov=$('#ov'),octx=ov.getContext('2d');
 function clearOv2(){octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height)}
-function clearOv(){hideTip();roll=0;$('#fade').style.opacity=0;$('#hudtop').style.opacity=$('#xh').style.opacity=1;if(flash)flash.intensity=2.3;octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);$('#banner').classList.remove('on')}
+function clearOv(){hideTip();$('#boss').classList.remove('on');roll=0;$('#fade').style.opacity=0;$('#hudtop').style.opacity=$('#xh').style.opacity=1;if(flash)flash.intensity=2.3;octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);$('#banner').classList.remove('on')}
 const _v=new THREE.Vector3();
 function drawRoachOv(s){const pr=devicePixelRatio||1,w=innerWidth,h=innerHeight;if(ov.width!==Math.round(w*pr)||ov.height!==Math.round(h*pr)){ov.width=Math.round(w*pr);ov.height=Math.round(h*pr)}
  const c=octx;c.setTransform(pr,0,0,pr,0,0);c.clearRect(0,0,w,h);
@@ -909,7 +965,7 @@ function drawRoachOv(s){const pr=devicePixelRatio||1,w=innerWidth,h=innerHeight;
  c.fillStyle='#3dffa8';c.beginPath();c.arc(cx,cy,3.5,0,7);c.fill();
  if(s.tut&&s.tut.step===2){c.strokeStyle=`rgba(255,201,77,${.5+.5*Math.sin(s.time*6)})`;c.lineWidth=3;c.beginPath();c.arc(cx,cy,R+6,0,7);c.stroke()}
  for(const ro of s.list){const d=Math.hypot(ro.x,ro.z),lr=ro.x*rx+ro.z*rz,lf=ro.x*fx+ro.z*fz,k=Math.min(1,d/range)/Math.max(d,.001)*R;
-  const col=d<6?'#ff3b55':d<12?'#ff9a4d':'#ffc94d';c.fillStyle=col;c.beginPath();c.arc(cx+lr*k,cy-lf*k,2.5+ro.T.s*1.8,0,7);c.fill();
+  const col=ro.T.egg?'#fff1c4':ro.T.boss?'#ff4dd2':d<6?'#ff3b55':d<12?'#ff9a4d':'#ffc94d';c.fillStyle=col;c.beginPath();c.arc(cx+lr*k,cy-lf*k,ro.T.boss?7:2.5+ro.T.s*1.8,0,7);c.fill();
   _v.set(ro.x,FLOOR+.25*ro.T.s+ro.fy,ro.z).applyMatrix4(camera.matrixWorldInverse);const cz=_v.z,ax=_v.x,ay=_v.y;_v.applyMatrix4(camera.projectionMatrix);
   const on=cz<0&&Math.abs(_v.x)<.97&&Math.abs(_v.y)<.97;
   if(!on&&d<14){const a=Math.atan2(ay,ax),ex=w/2+Math.cos(a)*(w/2-36),ey=h/2-Math.sin(a)*(h/2-36);
@@ -917,8 +973,13 @@ function drawRoachOv(s){const pr=devicePixelRatio||1,w=innerWidth,h=innerHeight;
 const fmtT=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 
 SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving in the walls',lab3:'Lives',
- start(s){musMode('game');settings.tips=settings.tips||{};Object.assign(s,{tut:settings.tutDone?null:{step:0,t:0,turn:0},score:0,lives:5,wave:0,kills:0,shots:0,hits:0,combo:0,maxCombo:0,list:[],corpses:[],faces:[],swarm:[],dying:-1,pend:[],toSpawn:0,spawnT:0,breakT:.6,fk:1,fseq:0,fon:true,boost:0})},
- nextWave(s){s.wave++;const w=s.wave;s.toSpawn=6+w*2+Math.max(0,w-3);s.gap=Math.max(.4,1.5*Math.pow(.92,w-1));s.spawnT=.5;showBanner('Wave '+s.wave);sting('wave')},
+ start(s){musMode('game');settings.tips=settings.tips||{};Object.assign(s,{tut:settings.tutDone?null:{step:0,t:0,turn:0},score:0,lives:5,wave:0,kills:0,shots:0,hits:0,combo:0,maxCombo:0,list:[],corpses:[],faces:[],swarm:[],dying:-1,pend:[],toSpawn:0,spawnT:0,breakT:.6,fk:1,fseq:0,fon:true,boost:0,queen:null,queens:0,bossN:0,newAch:[],waveLost:0,waveMiss:0,waveHatch:0})},
+ nextWave(s){s.wave++;const w=s.wave,boss=w%5===0;s.toSpawn=boss?3+w:6+w*2+Math.max(0,w-3);s.gap=Math.max(.4,1.5*Math.pow(.92,w-1))*(boss?2:1);s.spawnT=boss?3:.5;s.waveLost=s.waveMiss=s.waveHatch=0;s.bossWave=boss;
+  if(w>=10)achieve(s,'wave10');
+  if(!boss){showBanner('Wave '+w);sting('wave');return}
+  s.bossN++;const f=HOLES.filter(h=>h!==HOLES.drain&&Math.abs(wrapA(Math.atan2(-h.x,-h.z)-yaw*D2R))<1.1),hs=f.length?f:HOLES,ro=this.spawn(s,'queen',hs[Math.random()*hs.length|0]);
+  Object.assign(ro,{lvl:s.bossN,hp:ROACH.queen.hp+(s.bossN-1)*8,layT:5,broodT:5.5,dir:Math.random()<.5?1:-1});ro.maxHp=ro.hp;s.queen=ro;
+  showBanner('Wave '+w+' · The Queen',2400);sting('hisser');hiss(2.2,this.pan(ro),.5);thump(45,1,.9);shake=.35},
  hole(s){const w=s.wave;if(w>=6&&Math.random()<.1)return HOLES.drain;let c=HOLES;const spread=[0,1.4,2.1,2.8][w];if(spread){const f=HOLES.filter(h=>Math.abs(wrapA(Math.atan2(-h.x,-h.z)-yaw*D2R))<spread);if(f.length)c=f}return c[Math.random()*c.length|0]},
  event(s){const w=s.wave,r=Math.random(),h=this.hole(s),n=t=>s.list.filter(x=>x.type===t).length;
   if(w>=5&&r<.12){for(let k=0;k<6;k++)s.pend.push({type:'nymph',h,at:s.time+k*.14});return}
@@ -927,12 +988,33 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   else if(w>=4&&r<.36&&n('hisser')<1+((w-4)>>2))type='hisser';
   else if(w>=2&&r<Math.min(.62,.42+(w-2)*.04))type='runner';
   this.spawn(s,type,h)},
- spawn(s,type,h){const T=ROACH[type],m=makeRoach(type),x=h.x+rnd(-.3,.3),z=h.z+rnd(-.3,.3);
+ spawn(s,type,h){const T=ROACH[type],m=T.egg?makeEgg():makeRoach(type),x=h.x+rnd(-.3,.3),z=h.z+rnd(-.3,.3);
   const ro={type,T,m,x,z,fy:0,h:Math.atan2(-x,-z),hp:T.hp,t:rnd(0,9),ph:0,bt:0,mul:1,jit:0,spd:T.speed*(1+.045*(s.wave-1))*rnd(.9,1.1),fl:0,state:'crawl'};
   m.hit.userData.roach=ro;addExtra(m.g);targets.push(m.hit);s.list.push(ro);this.place(ro);
   if(T.fly){ro.crawlFor=rnd(1.5,4.5);if(Math.random()<.5){const w=this.wallPoint(rnd(0,7),rnd(1.5,6.5));ro.x=w.p.x;ro.z=w.p.z;ro.fy=w.p.y-FLOOR;this.orient(ro,w.n);this.standby(s,ro,w.n,true)}}
   if(type==='hisser'){hiss(1.3,this.pan(ro),.4);s.boost=5;sting('hisser')}
-  if(TIPS[type]&&!settings.tips[type]&&!s.tut){settings.tips[type]=1;save();tip(type,6000)}},
+  if(T.egg){ro.t=0;ro.hatch=ro.hatch0=Math.max(3.6,6.5-(s.bossN-1)*.7);ro.h=rnd(0,7);m.g.rotation.y=ro.h;m.g.scale.multiplyScalar(.2)}
+  if(TIPS[type]&&!settings.tips[type]&&!s.tut){settings.tips[type]=1;save();tip(type,6000)}
+  return ro},
+ /* the Queen: keeps her distance, circles, births nymphs and lays egg sacs */
+ queenStep(s,ro,dt,d){const m=ro.m;m.mat.emissive.setHex(ro.fl>0?0xff2a00:0xff1060);
+  if(s.dying>=0){animRoach(m,ro,dt,false,true);return}
+  ro.bt-=dt;if(ro.bt<=0){ro.bt=rnd(1.5,3.5);if(Math.random()<.35)ro.dir=-ro.dir;ro.mul=Math.random()<.22?0:1}
+  const rage=ro.hp<=ro.maxHp*.4?1.5:1,toP=Math.atan2(-ro.x,-ro.z),want=d>11?toP:d<7.5?toP+Math.PI*.75*ro.dir:toP+Math.PI/2*ro.dir;
+  ro.h+=wrapA(want-ro.h)*Math.min(1,dt*2.2);const v=ro.spd*ro.mul*rage*dt;
+  ro.x=clamp(ro.x+Math.sin(ro.h)*v,-ROOM+2.5,ROOM-2.5);ro.z=clamp(ro.z+Math.cos(ro.h)*v,-ROOM+2.5,ROOM-2.5);m.g.rotation.y=ro.h;this.place(ro);animRoach(m,ro,dt,ro.mul>0,ro.mul===0);
+  if(ro.fl<=0)m.mat.emissiveIntensity=.12+.1*Math.sin(ro.t*3)+(rage>1?.15:0);
+  ro.layT-=dt*rage;if(ro.layT<=0){ro.layT=rnd(3.4,5)*Math.max(.6,1-(ro.lvl-1)*.12);const n=ro.lvl>1&&Math.random()<.45?2:1,p=this.pan(ro);
+   for(let i=0;i<n;i++){const a=ro.h+Math.PI+rnd(-.9,.9),r=ro.T.s*1.15;this.spawn(s,'egg',{x:clamp(ro.x+Math.sin(a)*r,-ROOM+1,ROOM-1),z:clamp(ro.z+Math.cos(a)*r,-ROOM+1,ROOM-1)})}
+   burst(.3,'lowpass',420,.7,1,p);thump(70,.25,.5)}
+  ro.broodT-=dt*rage;if(ro.broodT<=0){ro.broodT=rnd(6,9);for(let k=0;k<2+ro.lvl;k++)s.pend.push({type:'nymph',h:{x:ro.x,z:ro.z},at:s.time+k*.2});hiss(.7,this.pan(ro),.4)}},
+ eggStep(s,ro,dt){const m=ro.m,g=m.g,grow=Math.min(1,ro.t*3),full=ro.T.s*1.25;g.scale.setScalar(full*(.2+.8*grow));
+  if(s.dying<0)ro.hatch-=dt;const k=clamp(1-ro.hatch/1.6,0,1),p=1+Math.sin(ro.t*(5+k*22))*(.04+k*.09);
+  m.core.scale.set(.5*p,.36/p,.62*p);m.lumps.scale.setScalar(p);g.rotation.z=k*Math.sin(ro.t*40)*.06;
+  if(ro.fl<=0)m.mat.emissiveIntensity=k*.35*(.5+.5*Math.sin(ro.t*20));
+  if(ro.hatch>0)return 0;
+  this.unlist(s,ro);dropExtra(g);s.waveHatch++;const pn=this.pan(ro);burst(.25,'lowpass',700,.6,1,pn);burst(.08,'bandpass',2400,.4,1.5,pn);
+  for(let i=0;i<3;i++)this.spawn(s,'nymph',{x:ro.x,z:ro.z});return 1},
  /* flyers: freeze on floor or wall, twitch, then burst into erratic flight */
  wallPoint(ang,h){const dx=Math.sin(ang),dz=Math.cos(ang),k=(ROOM-.06)/Math.max(Math.abs(dx),Math.abs(dz)),x=dx*k,z=dz*k;
   const n=Math.abs(dx)>Math.abs(dz)?new THREE.Vector3(-Math.sign(dx),0,0):new THREE.Vector3(0,0,-Math.sign(dz));return{p:new THREE.Vector3(x,FLOOR+h,z),n}},
@@ -966,8 +1048,11 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   return 0},
  pan(ro){const y=yaw*D2R,d=Math.hypot(ro.x,ro.z)||1;return(ro.x*Math.cos(y)-ro.z*Math.sin(y))/d},
  place(ro){ro.m.g.position.set(ro.x,FLOOR+ro.fy,ro.z)},
- unlist(s,ro){s.list.splice(s.list.indexOf(ro),1);ro.m.g.remove(ro.m.hit);removeTarget(ro.m.hit)},
+ unlist(s,ro){const i=s.list.indexOf(ro);if(i<0)return;s.list.splice(i,1);ro.m.g.remove(ro.m.hit);removeTarget(ro.m.hit)},
  kill(s,ro){if(s.tut&&s.tut.step===1){s.tut.step=2;s.tut.t=0;tip('radar')}const m0=this.mult(s);s.combo++;if(this.mult(s)>m0)setTimeout(()=>comboDing((this.mult(s)-1)*2),90);s.maxCombo=Math.max(s.maxCombo,s.combo);s.score+=Math.round(ro.T.pts*this.mult(s));s.kills++;crunch(this.pan(ro));this.unlist(s,ro);
+  achieve(s,'first');if(ro.type==='flyer'&&ro.state==='fly')achieve(s,'airswat');if(ro.type==='hisser')achieve(s,'hisser');
+  if(s.combo>=20)achieve(s,'combo20');if(s.combo>=50)achieve(s,'combo50');if(s.kills>=100)achieve(s,'k100');if(s.score>=50000)achieve(s,'score50k');
+  if(ro.T.boss){s.queen=null;s.queens++;achieve(s,'queen');showBanner('The Queen is dead',2000);hiss(1.5,this.pan(ro),.5);thump(40,1.2,1);shake=.4;sting('wave')}
   const g=ro.m.g;ro.m.mat.color.multiplyScalar(.6);ro.m.mat.emissiveIntensity=0;
   if(ro.fy>.3){const c={ro,gs:null,t:0,fall:{y:FLOOR+ro.fy,vy:ro.state==='fly'?ro.v.y*.3:0,vx:ro.state==='fly'?ro.v.x*.3:0,vz:ro.state==='fly'?ro.v.z*.3:0,spin:rnd(6,12)}};for(const W of ro.m.wings)W.p.rotation.set(0,0,0);s.corpses.push(c);return}
   this.splat(s,ro,null)},
@@ -976,7 +1061,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   for(let i=0;i<6;i++){const b=new THREE.Mesh(RG.goo,gooMat);b.rotation.x=-Math.PI/2;const a=rnd(0,7),r=i?rnd(.3,.9):0;b.position.set(Math.cos(a)*r,.004,Math.sin(a)*r);b.scale.setScalar(i?rnd(.07,.18):.38);gs.add(b)}
   gs.position.set(ro.x,FLOOR+.012,ro.z);gs.scale.setScalar(ro.T.s*1.25);addExtra(gs);
   if(c){c.gs=gs;c.t=0}else s.corpses.push({ro,gs,t:0});if(s.corpses.length>26){const o=s.corpses.shift();dropExtra(o.ro.m.g);if(o.gs)dropExtra(o.gs)}},
- bite(s,ro){this.unlist(s,ro);dropExtra(ro.m.g);s.lives--;s.combo=0;hurt();shake=.55;biteSfx();
+ bite(s,ro){this.unlist(s,ro);dropExtra(ro.m.g);s.lives--;s.waveLost++;s.combo=0;hurt();shake=.55;biteSfx();
   const m=makeRoach(ro.type==='hisser'?'hisser':'crawler');m.g.remove(m.hit);m.hit.material.dispose();m.g.scale.setScalar(ro.type==='hisser'?.22:.32);m.g.rotation.set(-Math.PI/2,0,rnd(-.5,.5));m.g.position.set(rnd(-.25,.25),-.8,-.72);
   camera.add(m.g);extras.push(m.g);s.faces.push({m,t:0});if(s.lives<=0&&s.dying<0)this.die(s)},
  die(s){sting('death');MUS.int=1;s.dying=0;s.toSpawn=0;s.pend=[];s.combo=0;hiss(3,0,.55);thump(55,.8,1);$('#banner').classList.remove('on')},
@@ -1000,7 +1085,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   if(k>3.9)s.over=true},
  mult:s=>Math.min(4,1+Math.floor(s.combo/5)*.5),
  click(s){if(s.dying>=0)return;s.shots++;swingT=0;swoosh();scene.updateMatrixWorld();const t=aimHit(),ro=t&&t.userData.roach;
-  if(ro){s.hits++;$('#xh').classList.add('hit');xhT=.08;slapHit(this.pan(ro));ro.hp--;if(ro.hp<=0)this.kill(s,ro);else{ro.fl=.15;ro.spd*=1.12;hiss(.4,this.pan(ro),.3)}}else{s.combo=0;setTimeout(()=>slapMiss(pitch<-3),60)}},
+  if(ro){s.hits++;$('#xh').classList.add('hit');xhT=.08;slapHit(this.pan(ro));ro.hp--;if(ro.hp<=0)this.kill(s,ro);else if(ro.T.boss){ro.fl=.15;hiss(.3,this.pan(ro),.35);thump(60,.15,.5)}else{ro.fl=.15;ro.spd*=1.12;hiss(.4,this.pan(ro),.3)}}else{s.combo=0;s.waveMiss++;setTimeout(()=>slapMiss(pitch<-3),60)}},
  flicker(s,dt){s.boost=Math.max(0,s.boost-dt);s.fk-=dt;if(s.fk<=0){if(s.fseq>0){s.fseq--;s.fon=!s.fon;s.fk=rnd(.03,.14)}else{s.fon=true;s.fk=rnd(2,7)*(s.boost>0?.3:1);if(Math.random()<.6)s.fseq=(1+Math.random()*4|0)*2}}
   const on=s.fon?1:.04;bulbLight.intensity=1.25*on*(.93+Math.random()*.07);bulbMat.emissiveIntensity=1.6*on;if(AU.buzz)AU.buzz.gain.value=s.fon?(s.fseq>0?.035:.006):0},
  update(s,dt){if(AU.master)AU.master.gain.value=1;slipperPose(dt,s.time);
@@ -1012,20 +1097,24 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   s.brT-=dt;if(s.brT<=0&&(s.lives<=2||s.dying>=0)){breath(Math.max(MUS.int,s.lives<=1?.7:.3));s.brT=1.9-MUS.int*.8}if(s.dying<0)this.flicker(s,dt);
   if(s.dying>=0){}else if(s.breakT>0){s.breakT-=dt;if(s.breakT<=0)this.nextWave(s)}
   else if(s.toSpawn>0&&!(s.tut&&s.tut.step===0)){s.spawnT-=dt;if(s.spawnT<=0){this.event(s);s.toSpawn--;s.spawnT=s.gap*rnd(.6,1.4)}}
-  else if(s.toSpawn<=0&&!s.list.length&&!s.pend.length&&s.dying<0){s.breakT=2.6;const heal=s.lives<5;if(heal)s.lives++;showBanner('Wave '+s.wave+' cleared'+(heal?' · +1 life':''));beep(880,.18,.05);if(heal)setTimeout(()=>comboDing(4),250);if(s.tut){s.tut=null;settings.tutDone=true;save();tip('done',4000);s.breakT=4}}
+  else if(s.toSpawn<=0&&!s.list.length&&!s.pend.length&&s.dying<0){s.breakT=2.6;
+   if(s.lives===1)achieve(s,'thread');if(s.wave>=3&&!s.waveLost)achieve(s,'clean');if(s.wave>=2&&!s.waveMiss)achieve(s,'sharp');if(s.bossWave&&!s.waveHatch)achieve(s,'nohatch');
+   const heal=s.lives<5;if(heal)s.lives++;showBanner('Wave '+s.wave+' cleared'+(heal?' · +1 life':''));beep(880,.18,.05);if(heal)setTimeout(()=>comboDing(4),250);if(s.tut){s.tut=null;settings.tutDone=true;save();tip('done',4000);s.breakT=4}}
   for(const p of s.pend.slice())if(s.time>=p.at){s.pend.splice(s.pend.indexOf(p),1);this.spawn(s,p.type,p.h)}
   let skW=0,skP=0,flyG=0,flyP=0,dz=0;const y=yaw*D2R;
   for(const ro of s.list.slice()){ro.t+=dt;const T=ro.T,m=ro.m,d=Math.hypot(ro.x,ro.z);
    if(T.fly&&ro.state!=='crawl'){if(this.flyer(s,ro,dt)){if(s.over)break;continue}
     if(ro.state==='fly'){const d3=ro.p.length();flyG=Math.max(flyG,Math.max(0,1-d3/16));flyP=this.pan(ro)}}
+   else if(T.egg){if(this.eggStep(s,ro,dt))continue}
+   else if(T.boss)this.queenStep(s,ro,dt,d);
    else{ro.bt-=dt;if(ro.bt<=0){if(T.freeze&&Math.random()<.32){ro.mul=0;ro.bt=rnd(.2,.7)}else{ro.mul=T.steady?1:rnd(.7,1.65);ro.bt=rnd(.25,.9);ro.jit=rnd(-.75,.75)*(T.steady?.3:1)}}
     const want=Math.atan2(-ro.x,-ro.z)+ro.jit*Math.min(1,d/5)+Math.sin(ro.t*3)*.12;ro.h+=wrapA(want-ro.h)*Math.min(1,dt*9);
     const v=ro.spd*(s.dying>=0?2.6:ro.mul)*dt;ro.x+=Math.sin(ro.h)*v;ro.z+=Math.cos(ro.h)*v;m.g.rotation.y=ro.h;this.place(ro);
     animRoach(m,ro,dt,ro.mul>0,ro.mul===0);
     if(T.fly&&(ro.t>ro.crawlFor||d<12)){this.standby(s,ro,new THREE.Vector3(0,1,0))}
     if(d<1.5){if(s.dying>=0){this.unlist(s,ro);dropExtra(ro.m.g);continue}this.bite(s,ro);if(s.over)break;continue}}
-   if(ro.fl>0)ro.fl-=dt;m.mat.emissiveIntensity=ro.fl>0?.9:0;
-   if(d<7&&Math.random()<dt*.7)chitter(this.pan(ro),1-d/7);
+   if(ro.fl>0){ro.fl-=dt;m.mat.emissiveIntensity=.9}else if(!T.egg&&!T.boss)m.mat.emissiveIntensity=0;
+   if(d<7&&!T.egg&&Math.random()<dt*.7)chitter(this.pan(ro),1-d/7);
    const wgt=Math.pow(Math.max(0,1-d/22),2)*T.s*(ro.mul>0?1:.25);skW+=wgt;skP+=wgt*this.pan(ro);dz+=Math.pow(Math.max(0,1-d/14),1.5)*T.s}
   if(s.dying<0)MUS.int=clamp(dz/2.2+(s.wave-1)*.05+(5-s.lives)*.04,0,1);
   if(AU.sk){AU.sk.gain.setTargetAtTime(Math.min(.7,skW*.55),actx.currentTime,.08);AU.pan.pan.setTargetAtTime(clamp(skW?skP/skW:0,-1,1),actx.currentTime,.08);AU.fl.gain.setTargetAtTime(flyG*.6,actx.currentTime,.05);AU.fpan.pan.setTargetAtTime(clamp(flyP,-1,1),actx.currentTime,.05)}
@@ -1037,8 +1126,9 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   for(const f of s.faces.slice()){f.t+=dt;f.m.g.position.y=-.8+f.t*2.7;f.m.g.position.x+=Math.sin(f.t*30)*.004;for(const L of f.m.legs){L.piv.rotation.y=L.base+Math.sin(f.t*45+L.grp*3)*.6;L.fem.rotation.z=.6+Math.sin(f.t*38+L.sd)*.5}
    for(const A of f.m.ants)A.segs.forEach((sg,k)=>sg.rotation.x=.2+Math.sin(f.t*25+k)*.25);if(f.t>.62){s.faces.splice(s.faces.indexOf(f),1);dropExtra(f.m.g)}}
   if(s.dying>=0){this.finale(s,dt);clearOv2()}else drawRoachOv(s)},
- hud(s){const m=this.mult(s);$('#hname').textContent='Wave '+s.wave+' · '+fmtT(s.time);$('#htime').textContent=s.score;$('#hlab').textContent='Combo';$('#hscore').textContent=m>1?'×'+m:s.combo;$('#hinfo').textContent='♥'.repeat(Math.max(0,s.lives))||'–'},
- result(s){const a=s.shots?s.hits/s.shots:0;return{raw:s.score,score:s.score,wave:s.wave,main:s.score,stats:[['Wave reached',s.wave],['Roaches smashed',s.kills],['Accuracy',pct(a)],['Best combo',s.maxCombo],['Survived',fmtT(s.time)]]}}
+ hud(s){const q=s.queen,bb=$('#boss');bb.classList.toggle('on',!!q&&s.dying<0);if(q)$('#bossbar').style.width=(q.hp/q.maxHp*100)+'%';const m=this.mult(s);$('#hname').textContent='Wave '+s.wave+' · '+fmtT(s.time);$('#htime').textContent=s.score;$('#hlab').textContent='Combo';$('#hscore').textContent=m>1?'×'+m:s.combo;$('#hinfo').textContent='♥'.repeat(Math.max(0,s.lives))||'–'},
+ result(s){const a=s.shots?s.hits/s.shots:0;return{raw:s.score,score:s.score,wave:s.wave,main:s.score,kills:s.kills,acc:a,combo:s.maxCombo,time:s.time,queens:s.queens,ach:s.newAch.slice(),
+  stats:[['Wave reached',s.wave],['Roaches smashed',s.kills],['Accuracy',pct(a)],['Best combo',s.maxCombo],...(s.queens?[['Queens killed',s.queens]]:[]),['Survived',fmtT(s.time)]]}}
 };
 
 /* ---------- 360° test ---------- */
@@ -1266,17 +1356,99 @@ RENDER.calres=()=>{const runs=settings.calRuns||[],last=runs[runs.length-1]||0,a
  $('#cr-apply').disabled=runs.length<2||Math.abs(off)<1.5||!isFinite(f)||f<=0};
 $('#cr-apply').onclick=()=>{const runs=settings.calRuns||[],avg=runs.reduce((a,b)=>a+b,0)/runs.length;settings.countScale=clamp((settings.countScale||1)*360/avg,.25,4);settings.calRuns=[];save();showScreen('settings')};
 
+/* ---------- achievements ---------- */
+const ACH=[
+ ['first','First blood','Smash your first roach'],
+ ['airswat','Swatter','Kill a flyer in mid-air'],
+ ['hisser','Giant slayer','Kill a Hisser'],
+ ['combo20','On a roll','20-hit combo'],
+ ['combo50','Unstoppable','50-hit combo'],
+ ['sharp','Sharpshooter','Clear a wave (2+) without missing a slap'],
+ ['clean','Untouched','Clear wave 3 or later without losing a life'],
+ ['thread','By a thread','Clear a wave with 1 life left'],
+ ['queen','Regicide','Kill the Queen'],
+ ['nohatch','Birth control','Win a Queen wave without letting a single egg hatch'],
+ ['wave10','Survivor','Reach wave 10'],
+ ['k100','Exterminator','Smash 100 roaches in one game'],
+ ['score50k','Pest control pro','Score 50,000 in one game']];
+const ACHM=Object.fromEntries(ACH.map(a=>[a[0],a]));
+let achQ=[],achBusy=false;
+function achieve(s,id){const got=store.get('ach',{});if(got[id]||!ACHM[id])return;got[id]=Date.now();store.set('ach',got);s.newAch.push(id);achQ.push(id);if(!achBusy)achNext()}
+function achNext(){const id=achQ.shift(),el=$('#ach');if(!id){achBusy=false;return}achBusy=true;const a=ACHM[id];$('#achn').textContent=a[1];$('#achd').textContent=a[2];el.classList.add('on');comboDing(10);
+ setTimeout(()=>{el.classList.remove('on');setTimeout(achNext,400)},3200)}
+function achRender(){const got=store.get('ach',{});$('#r-achn').textContent=`${ACH.filter(a=>got[a[0]]).length} of ${ACH.length}`;
+ $('#r-ach').innerHTML=ACH.map(([id,n,d])=>`<div class="${got[id]?'got':''}"><i></i><span><b>${esc(n)}</b><small>${esc(d)}</small></span></div>`).join('')}
+
+const GSHORT={cs2:'CS2',val:'Valorant',apex:'Apex',ow2:'OW2',fn:'Fortnite',cod:'CoD',d2:'Destiny 2',tf2:'TF2',qc:'Quake',mf:'Rivals'};
+const sensCell=r=>r.game==='touch'?'<span class="ss">Touch<small>phone/tablet</small></span>':r.game&&GSHORT[r.game]?`<span class="ss">${GSHORT[r.game]} ${esc(+(+r.sens).toFixed(3))} · ${esc(r.dpi)} DPI<small>${r.cm360?esc((+r.cm360).toFixed(1))+' cm/360':''}</small></span>`:'<span class="ss">–</span>';
+const myRig=()=>TOUCH?{game:'touch',sens:+(settings.tsens??1).toFixed(2),dpi:null,cm360:null}:{game:settings.game,sens:+settings.sens,dpi:settings.dpi|0,cm360:+cm360(settings.game,settings.sens,settings.dpi).toFixed(2)};
+
+/* ---------- leaderboard: Supabase when configured, else this browser's best runs ---------- */
+const lbOn=()=>!!(LB.url&&LB.key);let lbTab='all',lbLast=null;
+async function lbApi(path,opt={}){const r=await fetch(LB.url.replace(/\/+$/,'')+'/rest/v1/'+path,{...opt,headers:{apikey:LB.key,...(LB.key.startsWith('eyJ')?{Authorization:'Bearer '+LB.key}:{}),'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error('HTTP '+r.status);return r}
+const weekAgo=()=>new Date(Date.now()-7*864e5).toISOString();
+async function lbTop(tab){const since=tab==='week'?`&created_at=gte.${encodeURIComponent(weekAgo())}`:'';return(await lbApi(`roach_scores?select=name,score,wave,game,sens,dpi,cm360&order=score.desc,created_at.asc&limit=10${since}`)).json()}
+async function lbRank(score,tab){const since=tab==='week'?`&created_at=gte.${encodeURIComponent(weekAgo())}`:'';const r=await lbApi(`roach_scores?select=score&score=gt.${score|0}&limit=1${since}`,{headers:{Prefer:'count=exact'}});const n=+((r.headers.get('content-range')||'').split('/')[1]);return isFinite(n)?n+1:null}
+function localRuns(){return store.get('roachRuns',[])}
+function addLocalRun(r){const a=localRuns();a.push({name:'You',score:r.score,wave:r.wave,date:r.date,game:r.game,sens:r.sens,dpi:r.dpi,cm360:r.cm360});a.sort((x,y)=>y.score-x.score);store.set('roachRuns',a.slice(0,10))}
+async function lbRender(el,me){const head=el===$('#ro-lb')?$('#ro-lbh'):$('#r-lbh');
+ const table=(rows,hl)=>rows.length?`<div class="scroll"><table class="lbt"><tr><th>#</th><th>Player</th><th>Game · sens · DPI</th><th class="r wv">Wave</th><th class="r">Score</th></tr>${rows.map((r,i)=>`<tr class="${hl(r)?'me':''}"><td>${i+1}</td><td class="nm">${esc(r.name)}</td><td>${sensCell(r)}</td><td class="r wv">${esc(r.wave)}</td><td class="r"><b>${esc((+r.score).toLocaleString('en-US'))}</b></td></tr>`).join('')}</table></div>`:'<p class="mute small">No scores yet. Be the first.</p>';
+ $$('.lbtabs').forEach(t=>t.style.display=lbOn()?'':'none');
+ if(!lbOn()){head.textContent='Your best runs';let a=localRuns();if(lbTab==='week')a=a.filter(r=>r.date>Date.now()-7*864e5);el.innerHTML=table(a,r=>me&&r.date===me.date);return}
+ head.textContent=lbTab==='week'?'Leaderboard · this week':'Leaderboard · all time';el.innerHTML='<p class="mute small">Loading…</p>';
+ try{const rows=await lbTop(lbTab);el.innerHTML=table(rows,r=>me&&me.sent&&r.name===me.name&&r.score===me.score)}catch(e){el.innerHTML='<p class="mute small">Couldn\'t load the online leaderboard right now.</p>'}}
+$$('.lbtabs button').forEach(b=>b.onclick=()=>{lbTab=b.dataset.lb;$$('.lbtabs button').forEach(x=>x.classList.toggle('on',x.dataset.lb===lbTab));lbRender(b.closest('.card').querySelector('#ro-lb,#r-lb'),lbLast)});
+const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+async function lbSubmit(){const r=lbLast,name=cleanName($('#ro-name').value);if(!r||r.sent)return;if(!name){$('#ro-lbmsg').textContent='Type a name first.';$('#ro-name').focus();return}
+ settings.lbName=name;save();$('#ro-send').disabled=true;$('#ro-lbmsg').textContent='Sending…';
+ try{await lbApi('roach_scores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({name,score:r.score,wave:r.wave,kills:r.kills,duration:Math.round(r.time),touch:TOUCH,game:r.game,sens:r.sens,dpi:r.dpi,cm360:r.cm360})});
+  r.sent=true;r.name=name;$('#ro-submit').style.display='none';let msg='Score submitted.';try{const k=await lbRank(r.score,'all');if(k)msg=`Score submitted. You're #${k} of all time.`}catch(e){}$('#ro-lbmsg').textContent=msg;lbRender($('#ro-lb'),r)}
+ catch(e){$('#ro-send').disabled=false;$('#ro-lbmsg').textContent='Couldn\'t submit right now. Check your connection and try again.'}}
+$('#ro-send').onclick=lbSubmit;$('#ro-name').addEventListener('keydown',e=>{if(e.key==='Enter')lbSubmit()});
+
+/* ---------- share card ---------- */
+const OG=new Image();OG.src='og.png';let card=null;
+function drawCard(r,bg){const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d'),F='"Chakra Petch",Inter,sans-serif';
+ g.fillStyle='#07090f';g.fillRect(0,0,1200,630);if(bg&&OG.complete&&OG.naturalWidth)g.drawImage(OG,0,0,1200,630);
+ const gr=g.createLinearGradient(0,0,1200,0);gr.addColorStop(0,'rgba(6,4,3,1)');gr.addColorStop(.6,'rgba(6,4,3,.99)');gr.addColorStop(.8,'rgba(6,4,3,.4)');gr.addColorStop(1,'rgba(6,4,3,.12)');g.fillStyle=gr;g.fillRect(0,0,1200,630);
+ g.fillStyle='#ffc94d';g.fillRect(72,70,8,40);g.font=`700 34px ${F}`;g.fillText('ROACH RUSH',96,104);
+ g.fillStyle='#f4ead2';g.font=`600 46px ${F}`;g.fillText('I reached',72,200);
+ g.fillStyle='#ffc94d';g.font=`700 150px ${F}`;g.shadowColor='rgba(255,201,77,.35)';g.shadowBlur=30;g.fillText('WAVE '+r.wave,66,340);g.shadowBlur=0;
+ g.fillStyle='#f4ead2';g.font=`700 52px ${F}`;g.fillText(r.score.toLocaleString('en-US')+' points',72,420);
+ g.fillStyle='#b9ae98';g.font='500 26px Inter,sans-serif';g.fillText([`${r.kills} roaches smashed`,`${Math.round(r.acc*100)}% accuracy`,`${r.combo} best combo`].join('  ·  '),72,472);
+ {let x=72;g.font=`600 26px ${F}`;if(r.queens){const q=r.queens>1?`Killed ${r.queens} Queens`:'Killed the Queen';g.fillStyle='#ff9ad8';g.fillText(q,x,512);x+=g.measureText(q+'   ·   ').width}
+  const rig=r.game==='touch'?'Played on touch':r.game&&GSHORT[r.game]?`${GSHORT[r.game]} ${+(+r.sens).toFixed(3)} @ ${r.dpi} DPI · ${(+r.cm360).toFixed(1)} cm/360`:'';if(rig){g.fillStyle='#8b95ab';g.font='500 24px Inter,sans-serif';g.fillText(rig,x,512)}}
+ g.fillStyle='#f4ead2';g.font=`600 30px ${F}`;g.fillText('Can you beat it?',72,574);const w=g.measureText('Can you beat it?  ').width;
+ g.fillStyle='#ffc94d';g.font='500 28px Inter,sans-serif';g.fillText(SITE.replace(/^https?:\/\//,'').replace(/\/$/,''),72+w,574);return c}
+async function makeCard(r){try{await Promise.all([document.fonts.load('700 40px "Chakra Petch"'),document.fonts.load('500 20px Inter')])}catch(e){}
+ if(!OG.complete)await new Promise(res=>{OG.onload=OG.onerror=res;setTimeout(res,1500)});
+ for(const bg of[true,false]){try{const c=drawCard(r,bg),blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(),'image/png'));return{blob,url:URL.createObjectURL(blob)}}catch(e){}}return null}
+const shareText=r=>`I reached wave ${r.wave} in Roach Rush with ${r.score.toLocaleString('en-US')} points. Can you beat it?`;
+function saveCard(){if(!card)return;const a=document.createElement('a');a.href=card.url;a.download='roach-rush-wave-'+lbLast.wave+'.png';document.body.appendChild(a);a.click();a.remove()}
+const smsg=t=>{$('#ro-smsg').textContent=t;setTimeout(()=>{if($('#ro-smsg').textContent===t)$('#ro-smsg').textContent=''},4000)};
+$('#ro-share').onclick=async()=>{const r=lbLast;if(!r)return;const text=shareText(r);
+ if(card&&navigator.canShare){const file=new File([card.blob],'roach-rush.png',{type:'image/png'});if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text+' '+SITE});return}catch(e){if(e.name==='AbortError')return}}}
+ if(navigator.share&&TOUCH){try{await navigator.share({text,url:SITE});return}catch(e){if(e.name==='AbortError')return}}
+ saveCard();try{await navigator.clipboard.writeText(text+' '+SITE);smsg('Image saved and text copied. Paste it with the image anywhere.')}catch(e){smsg('Image saved.')}};
+$('#ro-save').onclick=saveCard;
+$('#ro-x').onclick=()=>{if(lbLast)open('https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText(lbLast))+'&url='+encodeURIComponent(SITE),'_blank','noopener')};
+
 /* ---------- roach rush screens ---------- */
 function roachInfo(){settings.game=$('#r-g').value;settings.dpi=+$('#r-dpi').value||800;settings.sens=+$('#r-s').value||1;save();
  $('#r-cm').textContent=`= ${fmtCm(cm360(settings.game,settings.sens,settings.dpi))} cm per 360°`;
- const b=store.get('roachBest',null);$('#r-best').textContent=b?`Best: ${b.score} points, wave ${b.wave}`:''}
-RENDER.roach=()=>{tsUI();$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=settings.dpi;$('#r-s').value=settings.sens;roachInfo()};
+ const b=store.get('roachBest',null);$('#r-best').innerHTML=b?`Best: ${esc(b.score)} points, wave ${esc(b.wave)}`:''}
+RENDER.roach=()=>{tsUI();$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=settings.dpi;$('#r-s').value=settings.sens;roachInfo();achRender();lbRender($('#r-lb'),null)};
 ['#r-g','#r-dpi','#r-s'].forEach(x=>$(x).addEventListener('input',roachInfo));
 function startRoach(){roachInfo();if(TOUCH){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}runPlaylist({cm:cm360(settings.game,settings.sens,settings.dpi),queue:['roach'],dur:Infinity,info:'',onQuit:()=>showScreen('roach'),
- onDone:res=>{const r=res.roach,old=store.get('roachBest',null),pb=!old||r.score>old.score;if(pb)store.set('roachBest',{score:r.score,wave:r.wave});
+ onDone:res=>{const r=Object.assign(res.roach,myRig()),old=store.get('roachBest',null),pb=!old||r.score>old.score;if(pb)store.set('roachBest',{score:r.score,wave:r.wave});
   $('#ro-wave').textContent=`Eaten alive · wave ${r.wave}`;$('#ro-score').textContent=r.score;
   $('#ro-pb').textContent=pb?(old?`New best! Previous: ${old.score}`:'First game: that\'s your best to beat.'):`Best: ${old.score}`;
-  $('#ro-stats').innerHTML=r.stats.map(([a,b])=>`<div class="sc"><span>${a}</span><b class="num">${esc(b)}</b></div>`).join('');showScreen('roachover')}})}
+  $('#ro-stats').innerHTML=r.stats.map(([a,b])=>`<div class="sc"><span>${a}</span><b class="num">${esc(b)}</b></div>`).join('');
+  $('#ro-new').innerHTML=r.ach.length?`<h3 style="margin:0 0 8px;font-size:17px">New achievements</h3><div class="achs">${r.ach.map(id=>`<div class="got"><i></i><span><b>${esc(ACHM[id][1])}</b><small>${esc(ACHM[id][2])}</small></span></div>`).join('')}</div>`:'';
+  r.date=Date.now();lbLast=r;addLocalRun(r);if(card)URL.revokeObjectURL(card.url);card=null;$('#ro-card').removeAttribute('src');$('#ro-smsg').textContent='';
+  makeCard(r).then(c=>{if(lbLast!==r)return;card=c;if(c)$('#ro-card').src=c.url});
+  $('#ro-submit').style.display=lbOn()&&r.score>0?'':'none';$('#ro-send').disabled=false;$('#ro-name').value=settings.lbName||'';$('#ro-lbmsg').textContent=lbOn()?(r.score>0?'Put your score on the online leaderboard.':''):'';
+  lbRender($('#ro-lb'),r);showScreen('roachover')}})}
 $('#r-start').onclick=startRoach;$('#m-music').onclick=()=>{settings.music=settings.music===false;save();musLabel()};$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
 
 /* ---------- touch controls (mobile) ---------- */
