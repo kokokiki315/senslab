@@ -96,13 +96,22 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 #xh .h1,#xh .h2{width:8px;height:2px;top:-1px}#xh .h1{left:-14px}#xh .h2{left:6px}
 #xh .v1,#xh .v2{width:2px;height:8px;left:-1px}#xh .v1{top:-14px}#xh .v2{top:6px}
 #xh.hit i{background:#fff}
+#ov{position:absolute;inset:0;width:100%;height:100%}
+#banner{position:absolute;top:26%;left:50%;transform:translateX(-50%);font-family:"Chakra Petch";font-weight:700;font-size:clamp(32px,6vw,64px);color:#ffc94d;text-shadow:0 0 24px rgba(255,201,77,.45);white-space:nowrap;opacity:0;transition:opacity .25s}
+#banner.on{opacity:1}
+#flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,60,.55));opacity:0;transition:opacity .45s}
+#flash.on{opacity:1;transition:none}
+.rw{display:none;background:#3a1620;border:1px solid #7a2a3c;color:#ffd0d8;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
 </style>
 <div id="hud">
   <div id="hudtop">
     <div><small id="hname">Gridshot</small><b id="htime">0.0</b></div>
     <div><small id="hlab">Score</small><b id="hscore">0</b></div>
-    <div><small>Test</small><b id="hinfo">–</b></div>
+    <div><small id="hlab3">Test</small><b id="hinfo">–</b></div>
   </div>
+  <canvas id="ov"></canvas>
+  <div id="banner"></div>
+  <div id="flash"></div>
   <div id="cd"></div><div id="cdsub"></div>
   <div id="xh"><i class="d"></i><i class="h1"></i><i class="h2"></i><i class="v1"></i><i class="v2"></i></div>
 </div>
@@ -121,6 +130,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 <section class="screen on" id="s-menu"><div class="wrap">
   <div class="top"><div class="logo"><i></i>SensLab</div><button class="ghost" data-go="settings">Settings</button></div>
+  <div class="rw"></div>
   <div class="hero">
     <div>
       <h1>Find the sensitivity your hands <em>actually</em> aim best with.</h1>
@@ -133,6 +143,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
     <button class="tile" data-go="trainer"><span class="k">Free play</span><h3>Trainer</h3><p>Warm up or practise any drill at any sensitivity.</p></button>
     <button class="tile" data-go="converter"><span class="k">10 games</span><h3>Converter</h3><p>Convert sensitivity between games with cm/360.</p></button>
     <button class="tile" data-go="history"><span class="k">Saved</span><h3>History</h3><p>Your past finder results on this browser.</p></button>
+    <button class="tile roachtile" data-go="roach"><span class="k" style="color:#ffc94d">New game</span><h3>Roach Rush</h3><p>Cockroaches swarm you from every side. Turn, aim, smash.</p></button>
   </div>
   <p class="mute small" style="margin-top:22px">Use a mouse on a desktop browser. Raw input is used where the browser allows it, so Windows pointer acceleration doesn't affect your aim. Press Esc any time to pause.</p>
   <style>
@@ -340,12 +351,91 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
   <div class="card"><div class="scroll"><table id="h-table"></table></div><p class="mute small" id="h-empty"></p></div>
 </div></section>
 
+<!-- ROACH RUSH -->
+<style>
+.roachtile{background:linear-gradient(135deg,#3b2a0c,#10141f 70%);border-color:#6b5420}
+#s-roach h1{font-size:clamp(34px,6vw,56px);line-height:1.02;margin:0 0 10px;color:#ffc94d}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:14px 0}
+.legend div{background:#0b0f18;border:1px solid var(--line);border-radius:12px;padding:12px}
+.legend b{display:block;font-family:"Chakra Petch"}
+.legend small{color:var(--mute)}
+</style>
+<section class="screen" id="s-roach"><div class="wrap">
+  <div class="top"><div class="logo"><i></i>Roach Rush</div><button class="ghost" data-go="menu">Back</button></div>
+  <div class="grid g2">
+    <div class="card">
+      <h1>They're coming from every side.</h1>
+      <p class="mute">You stand in the middle of the room. Cockroaches crawl in from all directions. Aim and click to smash them before they reach you. Watch the radar at the bottom: red arrows on the screen edge mean a roach is close and out of view.</p>
+      <div class="legend">
+        <div><b>Crawler</b><small>Steady, stops and darts. 100</small></div>
+        <div><b style="color:#ff9a4d">Runner</b><small>Small and fast, zigzags. 150</small></div>
+        <div><b style="color:#ff4d6d">Brute</b><small>Big, takes 3 hits. 300</small></div>
+        <div><b style="color:#7fd1ff">Flyer</b><small>Hops through the air. 200</small></div>
+      </div>
+      <p class="small mute">5 lives. Hits in a row build a combo multiplier up to ×4; a missed click resets it. Waves get bigger and faster.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Your sensitivity</h3>
+      <label class="f"><span>Game</span><select id="r-g"></select></label>
+      <div class="grid g2" style="gap:12px">
+        <label class="f"><span>DPI</span><input id="r-dpi" type="number" min="100" step="50"></label>
+        <label class="f"><span>Sensitivity</span><input id="r-s" type="number" min="0.001" step="0.001"></label>
+      </div>
+      <p class="mute small" id="r-cm"></p>
+      <button class="pri" id="r-start" style="width:100%;background:#ffc94d;border-color:#ffc94d;color:#1a1200">Start Roach Rush</button>
+      <p class="mute small" id="r-best"></p>
+    </div>
+  </div>
+</div></section>
+<section class="screen" id="s-roachover"><div class="wrap" style="max-width:640px">
+  <div class="card">
+    <p class="mute" style="margin:0" id="ro-wave"></p>
+    <div class="big" style="color:#ffc94d" id="ro-score"></div>
+    <p id="ro-pb"></p>
+    <div id="ro-stats"></div>
+    <div class="row" style="margin-top:18px"><button class="pri" id="ro-again" style="background:#ffc94d;border-color:#ffc94d;color:#1a1200">Play again</button><button data-go="roach">Change sensitivity</button><button class="ghost" data-go="menu">Menu</button></div>
+  </div>
+</div></section>
+
+<!-- 360 CALIBRATION RESULT -->
+<section class="screen" id="s-calres"><div class="wrap" style="max-width:640px">
+  <div class="card">
+    <p class="mute" style="margin:0">You turned</p>
+    <div class="big" id="cr-deg"></div>
+    <p id="cr-msg"></p>
+    <div id="cr-runs"></div>
+    <div class="row" style="margin-top:18px"><button class="pri" id="cr-again">Measure again</button><button id="cr-apply">Apply correction</button><button class="ghost" data-go="settings">Back to settings</button></div>
+  </div>
+</div></section>
+
 <!-- SETTINGS -->
 <section class="screen" id="s-settings"><div class="wrap" style="max-width:640px">
   <div class="top"><div class="logo"><i></i>Settings</div><button class="ghost" data-go="menu">Back</button></div>
+  <div class="rw"></div>
+  <div class="card" style="margin-bottom:16px">
+    <h3 style="margin-top:0">Match your game's feel</h3>
+    <p class="mute small">Same cm/360 can still feel different if the field of view differs or the browser isn't reading raw mouse input. Fix both here.</p>
+    <label class="f"><span>Field of view</span>
+      <div class="seg" id="s-fovmode">
+        <label><input type="radio" name="fovmode" value="game"><span>Match my game<small id="s-fovgame"></small></span></label>
+        <label><input type="radio" name="fovmode" value="custom"><span>Custom<small>set below</small></span></label>
+      </div></label>
+    <label class="f" id="s-fovwrap"><span>Horizontal field of view: <b id="s-fovv"></b>°</span><input id="s-fov" type="range" min="60" max="130" step="1" style="width:100%;accent-color:var(--acc)"></label>
+    <h3>360° test</h3>
+    <ol class="small" style="padding-left:20px;color:#c3cbdb">
+      <li>In your game, rest the mouse against a mark (the edge of your keyboard, a piece of tape). Aim at something, then move right until you've turned exactly one full circle. Mark where the mouse stopped.</li>
+      <li>Here, enter the same game, DPI and sensitivity, put the mouse on the start mark and click Start. Make the same movement to the end mark, then click.</li>
+      <li>If SensLab turned more or less than 360°, apply the correction. Do it 2–3 times for an accurate average.</li>
+    </ol>
+    <label class="f"><span>Game</span><select id="k-game"></select></label>
+    <div class="grid g2" style="gap:12px">
+      <label class="f"><span>DPI</span><input id="k-dpi" type="number" min="100" step="50"></label>
+      <label class="f"><span>Sensitivity</span><input id="k-sens" type="number" min="0.001" step="0.001"></label>
+    </div>
+    <div class="row"><button class="pri" id="k-start">Start 360° test</button><button class="ghost" id="k-reset">Reset correction</button></div>
+    <p class="small mute" id="k-scale"></p>
+  </div>
   <div class="card">
-    <label class="f"><span>Horizontal field of view: <b id="s-fovv"></b>°</span><input id="s-fov" type="range" min="60" max="120" step="1" style="width:100%;accent-color:var(--acc)"></label>
-    <p class="small mute" style="margin-top:-8px">Match your game where you can: CS2 ≈ 106 (16:9), Valorant 103, Overwatch 2 103 by default.</p>
     <label class="f"><span>Crosshair colour</span>
       <div class="seg" id="s-xh">
         <label><input type="radio" name="xh" value="#3dffa8"><span style="color:#3dffa8">Green</span></label>
@@ -387,7 +477,7 @@ const fmtCm=v=>v.toFixed(1);
 const gameOpts=sel=>GAMES.map(g=>`<option value="${g.id}"${g.id===sel?' selected':''}>${esc(g.name)}</option>`).join('');
 
 /* ---------- settings ---------- */
-const settings=Object.assign({game:'cs2',dpi:800,sens:1.5,fov:103,style:'wrist',sound:true,xh:'#3dffa8',blind:true,mode:'standard',scen:['grid','track'],tScen:'grid',tDur:60,nosens:false},store.get('settings',{}));
+const settings=Object.assign({game:'cs2',dpi:800,sens:1.5,fov:103,style:'wrist',sound:true,xh:'#3dffa8',blind:true,mode:'standard',scen:['grid','track'],tScen:'grid',tDur:60,nosens:false,fovMode:'game',countScale:1,calRuns:[]},store.get('settings',{}));
 const save=()=>store.set('settings',settings);
 
 /* ---------- three.js scene ---------- */
@@ -396,7 +486,10 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07090f);scene.fog=new THREE.Fog(0x07090f,40,95);
 const camera=new THREE.PerspectiveCamera(70,1,0.05,300);camera.rotation.order='YXZ';
-function applyFov(){const h=settings.fov*D2R;camera.fov=2*Math.atan(Math.tan(h/2)/camera.aspect)/D2R;camera.updateProjectionMatrix()}
+/* vertical FOV each game uses (Hor+), so the view matches on any aspect ratio */
+const GAME_VFOV={cs2:[73.74,'90 on a 4:3 basis'],tf2:[73.74,'fov 90'],apex:[73.74,'slider at 90'],val:[70.53,'fixed 103'],ow2:[70.53,'103 default'],mf:[70.53,'103 equivalent']};
+function applyFov(){const g=GAME_VFOV[settings.game];if(settings.fovMode==='game'&&g)camera.fov=g[0];else{const h=settings.fov*D2R;camera.fov=2*Math.atan(Math.tan(h/2)/camera.aspect)/D2R}camera.updateProjectionMatrix()}
+const hfovNow=()=>2*Math.atan(Math.tan(camera.fov*D2R/2)*camera.aspect)/D2R;
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;applyFov()}
 addEventListener('resize',resize);
 
@@ -417,7 +510,10 @@ const angPos=(y,p,d)=>{y*=D2R;p*=D2R;return new THREE.Vector3(-Math.sin(y)*Math.
 const targets=[],sphere=new THREE.SphereGeometry(1,32,20);
 function addTarget(pos,r,color=0xff4d6d){const m=new THREE.Mesh(sphere,new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.25,roughness:.35}));m.scale.setScalar(r);m.position.copy(pos);scene.add(m);targets.push(m);return m}
 function removeTarget(m){scene.remove(m);m.material.dispose();const i=targets.indexOf(m);if(i>=0)targets.splice(i,1)}
-function clearTargets(){while(targets.length)removeTarget(targets[0])}
+const extras=[];
+function addExtra(o){scene.add(o);extras.push(o);return o}
+function dropExtra(o){scene.remove(o);const i=extras.indexOf(o);if(i>=0)extras.splice(i,1);o.traverse(c=>{if(c.material&&c.userData.own)c.material.dispose()})}
+function clearTargets(){while(targets.length)removeTarget(targets[0]);while(extras.length)dropExtra(extras[0])}
 
 /* pop particles */
 const pops=[];const popGeo=new THREE.SphereGeometry(1,10,8);
@@ -425,7 +521,7 @@ function pop(pos,color){const m=new THREE.Mesh(popGeo,new THREE.MeshBasicMateria
 
 /* ---------- input ---------- */
 let yaw=0,pitch=0,degPerCount=0.033,rawInput=null;
-const setCm=cm=>{degPerCount=360/(cm/2.54*settings.dpi)};
+const setCm=cm=>{applyFov();degPerCount=360/(cm/2.54*settings.dpi)*(settings.countScale||1)};
 const locked=()=>document.pointerLockElement===canvas;
 document.addEventListener('mousemove',e=>{
  if(!locked()||!game.active||game.paused)return;
@@ -476,6 +572,91 @@ const SCEN={
   result(s){const r=s.on/s.dur;return{raw:r*100,main:pct(r),stats:[['Time on target',pct(r)],['Seconds on target',s.on.toFixed(1)+' s']]}}}
 };
 
+/* ---------- roach rush ---------- */
+const FLOOR=-4;
+const RG={body:new THREE.SphereGeometry(1,20,14),leg:new THREE.CylinderGeometry(.03,.02,1,5),hit:new THREE.SphereGeometry(1,10,8),splat:new THREE.CircleGeometry(1,18)};
+const legMat=new THREE.MeshStandardMaterial({color:0x24130a,roughness:.6});
+const ROACH={
+ crawler:{s:1,speed:2.3,hp:1,pts:100,col:0x6b3512,wig:.5,pause:true},
+ runner:{s:.7,speed:4.4,hp:1,pts:150,col:0xa0602a,wig:1.1},
+ brute:{s:1.6,speed:1.4,hp:3,pts:300,col:0x4a1c0e,wig:.3},
+ flyer:{s:.9,speed:3,hp:1,pts:200,col:0x5a3c20,wig:.6,fly:true}
+};
+function makeRoach(type){const T=ROACH[type],g=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color:T.col,roughness:.25,metalness:.2,emissive:0xff2a00,emissiveIntensity:0});
+ const body=new THREE.Mesh(RG.body,mat);body.scale.set(.32,.13,.6);body.position.y=.17;body.userData.own=true;g.add(body);
+ const pron=new THREE.Mesh(RG.body,mat);pron.scale.set(.27,.1,.18);pron.position.set(0,.2,.44);g.add(pron);
+ const head=new THREE.Mesh(RG.body,legMat);head.scale.set(.14,.09,.12);head.position.set(0,.14,.62);g.add(head);
+ const legs=[];
+ for(let i=0;i<6;i++){const side=i%2?1:-1,row=(i>>1)-1;const piv=new THREE.Group();piv.position.set(side*.2,.14,row*.28+.05);
+  const l=new THREE.Mesh(RG.leg,legMat);l.scale.set(1,.62,1);l.rotation.z=side*1.2;l.rotation.x=row*.5;l.position.set(side*.27,-.09,row*.1);piv.add(l);g.add(piv);legs.push(piv)}
+ for(const side of[-1,1]){const a=new THREE.Mesh(RG.leg,legMat);a.scale.set(.6,.95,.6);a.rotation.set(1.35,0,side*-.35);a.position.set(side*.14,.24,1.05);g.add(a)}
+ const hit=new THREE.Mesh(RG.hit,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));hit.scale.setScalar(.78);hit.position.y=.22;g.add(hit);
+ g.scale.setScalar(T.s*1.25);return{g,mat,legs,hit}}
+let bT;function showBanner(t,ms=1400){const b=$('#banner');b.textContent=t;b.classList.add('on');clearTimeout(bT);bT=setTimeout(()=>b.classList.remove('on'),ms)}
+function hurt(){const f=$('#flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')))}
+function squish(){if(!settings.sound)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const n=actx.sampleRate*.13|0,b=actx.createBuffer(1,n,actx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+ const src=actx.createBufferSource();src.buffer=b;const f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=1500;const g=actx.createGain();g.gain.value=.45;src.connect(f).connect(g).connect(actx.destination);src.start()}catch(e){}}
+const ov=$('#ov'),octx=ov.getContext('2d');
+function clearOv(){octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,ov.width,ov.height);$('#banner').classList.remove('on')}
+const _v=new THREE.Vector3();
+function drawRoachOv(s){const pr=devicePixelRatio||1,w=innerWidth,h=innerHeight;if(ov.width!==Math.round(w*pr)||ov.height!==Math.round(h*pr)){ov.width=Math.round(w*pr);ov.height=Math.round(h*pr)}
+ const c=octx;c.setTransform(pr,0,0,pr,0,0);c.clearRect(0,0,w,h);
+ const R=Math.min(74,h*.11),cx=w/2,cy=h-R-22,range=26,y=yaw*D2R,fx=-Math.sin(y),fz=-Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y),hf=hfovNow()*D2R/2;
+ c.fillStyle='rgba(8,11,18,.72)';c.strokeStyle='#2a3550';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.stroke();
+ c.beginPath();c.arc(cx,cy,R*.5,0,7);c.stroke();
+ c.fillStyle='rgba(61,255,168,.13)';c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R,-Math.PI/2-hf,-Math.PI/2+hf);c.fill();
+ c.fillStyle='#3dffa8';c.beginPath();c.arc(cx,cy,3.5,0,7);c.fill();
+ for(const ro of s.list){const d=Math.hypot(ro.x,ro.z),lr=ro.x*rx+ro.z*rz,lf=ro.x*fx+ro.z*fz,k=Math.min(1,d/range)/Math.max(d,.001)*R;
+  const col=d<6?'#ff3b55':d<12?'#ff9a4d':'#ffc94d';c.fillStyle=col;c.beginPath();c.arc(cx+lr*k,cy-lf*k,2.5+ro.T.s*1.8,0,7);c.fill();
+  _v.set(ro.x,FLOOR+.25*ro.T.s+ro.fy,ro.z).applyMatrix4(camera.matrixWorldInverse);const cz=_v.z,ax=_v.x,ay=_v.y;_v.applyMatrix4(camera.projectionMatrix);
+  const on=cz<0&&Math.abs(_v.x)<.97&&Math.abs(_v.y)<.97;
+  if(!on&&d<14){const a=Math.atan2(ay,ax),ex=w/2+Math.cos(a)*(w/2-36),ey=h/2-Math.sin(a)*(h/2-36);
+   c.save();c.translate(ex,ey);c.rotate(-a);c.globalAlpha=.45+.55*(1-d/14);c.fillStyle=col;c.beginPath();c.moveTo(16,0);c.lineTo(-10,-11);c.lineTo(-5,0);c.lineTo(-10,11);c.closePath();c.fill();c.restore()}}}
+const fmtT=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
+SCEN.roach={name:'Roach Rush',hidden:true,cdmsg:'Roaches incoming',lab3:'Lives',
+ start(s){Object.assign(s,{score:0,lives:5,wave:0,kills:0,shots:0,hits:0,combo:0,maxCombo:0,list:[],splats:[],toSpawn:0,spawnT:0,breakT:.6})},
+ nextWave(s){s.wave++;s.toSpawn=6+s.wave*3;s.gap=Math.max(.32,1.4*Math.pow(.9,s.wave-1));s.spawnT=.4;showBanner('Wave '+s.wave)},
+ pick(w){const r=Math.random();if(w>=4&&r<.15)return'flyer';if(w>=3&&r<.32)return'brute';if(w>=2&&r<.55)return'runner';return'crawler'},
+ spawn(s){const type=this.pick(s.wave),T=ROACH[type],m=makeRoach(type);
+  const phi=(s.wave===1?yaw+(Math.random()-.5)*160:Math.random()*360)*D2R,R=22+Math.random()*4;
+  const ro={type,T,m,x:-Math.sin(phi)*R,z:-Math.cos(phi)*R,hp:T.hp,t:Math.random()*10,pause:0,fy:0,fl:0,spd:T.speed*(1+.06*(s.wave-1))*(.9+Math.random()*.2)};
+  m.hit.userData.roach=ro;addExtra(m.g);targets.push(m.hit);s.list.push(ro);this.place(ro)},
+ place(ro){ro.m.g.position.set(ro.x,FLOOR+ro.fy,ro.z)},
+ drop(s,ro){s.list.splice(s.list.indexOf(ro),1);dropExtra(ro.m.g);removeTarget(ro.m.hit)},
+ kill(s,ro){s.combo++;s.maxCombo=Math.max(s.maxCombo,s.combo);s.score+=Math.round(ro.T.pts*this.mult(s));s.kills++;squish();
+  const sp=new THREE.Group();const sm=new THREE.MeshBasicMaterial({color:0x5c6b14,transparent:true,opacity:.85});
+  for(let i=0;i<5;i++){const c=new THREE.Mesh(RG.splat,sm);c.rotation.x=-Math.PI/2;const a=Math.random()*7,r=i?.35+Math.random()*.4:0;c.position.set(Math.cos(a)*r,0,Math.sin(a)*r);c.scale.setScalar(i?.12+Math.random()*.15:.55);if(!i)c.userData.own=true;sp.add(c)}
+  sp.position.set(ro.x,FLOOR+.012+s.splats.length*.0005,ro.z);sp.scale.setScalar(ro.T.s);addExtra(sp);s.splats.push({g:sp,m:sm,t:0});
+  pop(ro.m.g.position.clone().setY(FLOOR+.3*ro.T.s+ro.fy),0x8a9a2a);this.drop(s,ro)},
+ mult:s=>Math.min(4,1+Math.floor(s.combo/5)*.5),
+ click(s){s.shots++;scene.updateMatrixWorld();const t=aimHit(),ro=t&&t.userData.roach;
+  if(ro){s.hits++;$('#xh').classList.add('hit');xhT=.08;ro.hp--;if(ro.hp<=0)this.kill(s,ro);else{ro.fl=.15;ro.spd*=1.12;beep(420,.06,.08)}}else s.combo=0},
+ update(s,dt){
+  if(s.breakT>0){s.breakT-=dt;if(s.breakT<=0)this.nextWave(s)}
+  else if(s.toSpawn>0){s.spawnT-=dt;if(s.spawnT<=0){this.spawn(s);s.toSpawn--;s.spawnT=s.gap*(.6+Math.random()*.8)}}
+  else if(!s.list.length){s.breakT=2.4;showBanner('Wave '+s.wave+' cleared');beep(880,.18,.06)}
+  for(const ro of s.list.slice()){ro.t+=dt;const walking=ro.pause<=0;
+   if(!walking)ro.pause-=dt;else{if(ro.T.pause&&Math.random()<dt*.35)ro.pause=.2+Math.random()*.5;
+    const head=Math.atan2(-ro.x,-ro.z)+Math.sin(ro.t*(2+ro.T.wig*2))*ro.T.wig*.7;ro.x+=Math.sin(head)*ro.spd*dt;ro.z+=Math.cos(head)*ro.spd*dt;ro.m.g.rotation.y=head}
+   ro.fy=ro.T.fly?Math.abs(Math.sin(ro.t*2.1))*2.4:0;this.place(ro);
+   ro.m.legs.forEach((l,i)=>{l.rotation.y=walking?Math.sin(ro.t*ro.spd*7+(i%2?0:Math.PI)+(i>>1))*.5:0});
+   if(ro.fl>0){ro.fl-=dt}ro.m.mat.emissiveIntensity=ro.fl>0?.9:0;
+   if(Math.hypot(ro.x,ro.z)<1.5){this.drop(s,ro);s.lives--;s.combo=0;hurt();beep(140,.3,.12);if(s.lives<=0){s.over=true;break}}}
+  for(const sp of s.splats.slice()){sp.t+=dt;if(sp.t>7){sp.m.opacity=.85*Math.max(0,1-(sp.t-7)/2);if(sp.t>9){dropExtra(sp.g);s.splats.splice(s.splats.indexOf(sp),1)}}}
+  drawRoachOv(s)},
+ hud(s){const m=this.mult(s);$('#hname').textContent='Wave '+s.wave+' · '+fmtT(s.time);$('#htime').textContent=s.score;$('#hlab').textContent='Combo';$('#hscore').textContent=m>1?'×'+m:s.combo;$('#hinfo').textContent='♥'.repeat(Math.max(0,s.lives))||'–'},
+ result(s){const a=s.shots?s.hits/s.shots:0;return{raw:s.score,score:s.score,wave:s.wave,main:s.score,stats:[['Wave reached',s.wave],['Roaches smashed',s.kills],['Accuracy',pct(a)],['Best combo',s.maxCombo],['Survived',fmtT(s.time)]]}}
+};
+
+/* ---------- 360° test ---------- */
+SCEN.calib={name:'360° test',hidden:true,cdmsg:'Keep the mouse still on your start mark',lab3:'Goal',
+ start(s){yaw=0;pitch=0;const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,40,10),new THREE.MeshBasicMaterial({color:0x3dffa8}));p.userData.own=true;p.position.set(0,10,-15);addExtra(p);showBanner('Go',700)},
+ click(s){if(Math.abs(yaw)>20)s.over=true},
+ hud(s){$('#hname').textContent='Move, then click';$('#htime').textContent=s.time.toFixed(1);$('#hlab').textContent='Turned';$('#hscore').textContent=(-yaw).toFixed(1)+'°';$('#hinfo').textContent='360°'},
+ result:s=>({raw:-yaw,main:(-yaw).toFixed(1)+'°',stats:[]})
+};
+
 /* ---------- game runner ---------- */
 const game={active:false,paused:false,phase:'idle',mouseDown:false};
 let wantUnlock=false;
@@ -492,13 +673,14 @@ document.addEventListener('pointerlockchange',()=>{
 });
 function showPause(t,m){game.paused=true;game.mouseDown=false;$('#p-title').textContent=t;$('#p-msg').textContent=m;showScreen('pause')}
 $('#p-resume').onclick=()=>lock();
-$('#p-quit').onclick=()=>{game.active=false;clearTargets();$('#hud').classList.remove('on');if(game.onQuit)game.onQuit()};
+$('#p-quit').onclick=()=>{game.active=false;clearTargets();clearOv();$('#hud').classList.remove('on');if(game.onQuit)game.onQuit()};
 
 function runPlaylist(o){Object.assign(game,o,{i:0,results:{},active:true,paused:true});setCm(o.cm);showScreen(null);$('#hud').classList.add('on');beginScen();lock()}
 function beginScen(){clearTargets();yaw=0;pitch=0;game.id=game.queue[game.i];game.phase='countdown';game.cd=2.2;game.s=null;
- $('#hname').textContent=SCEN[game.id].name;$('#hlab').textContent=SCEN[game.id].lab||'Hits';$('#hscore').textContent='0';$('#htime').textContent=game.dur.toFixed(1);$('#hinfo').textContent=game.info;
- $('#cdsub').textContent=SCEN[game.id].name+(game.queue.length>1?` · drill ${game.i+1} of ${game.queue.length}`:'')}
-function finishScen(){const sc=SCEN[game.id];game.results[game.id]=sc.result(game.s);clearTargets();game.i++;
+ $('#hname').textContent=SCEN[game.id].name;$('#hlab').textContent=SCEN[game.id].lab||'Hits';$('#hscore').textContent='0';$('#htime').textContent=game.dur.toFixed(1);$('#hinfo').textContent=game.info;$('#hlab3').textContent=SCEN[game.id].lab3||'Test';
+ $('#htime').textContent=isFinite(game.dur)?game.dur.toFixed(1):'0';
+ $('#cdsub').textContent=(SCEN[game.id].cdmsg||SCEN[game.id].name)+(game.queue.length>1?` · drill ${game.i+1} of ${game.queue.length}`:'')}
+function finishScen(){const sc=SCEN[game.id];game.results[game.id]=sc.result(game.s);clearTargets();clearOv();game.i++;
  if(game.i<game.queue.length){beep(600,.12,.06);beginScen();return}
  game.active=false;game.phase='idle';$('#hud').classList.remove('on');wantUnlock=locked();if(wantUnlock)document.exitPointerLock();beep(500,.2,.07);game.onDone(game.results)}
 
@@ -508,8 +690,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(game.active){if(!game.paused){
    if(game.phase==='countdown'){game.cd-=dt;$('#cd').textContent=game.cd>0?Math.ceil(game.cd):'';if(game.cd<=0){$('#cdsub').textContent='';game.phase='play';game.s={dur:game.dur,time:0};SCEN[game.id].start(game.s)}}
    else if(game.phase==='play'){const s=game.s,sc=SCEN[game.id];s.time+=dt;syncCam();if(sc.update)sc.update(s,dt);
-     $('#htime').textContent=Math.max(0,s.dur-s.time).toFixed(1);$('#hscore').textContent=sc.live(s);
-     if(s.time>=s.dur)finishScen()}}
+     if(sc.hud)sc.hud(s);else{$('#htime').textContent=Math.max(0,s.dur-s.time).toFixed(1);$('#hscore').textContent=sc.live(s)}
+     if(s.time>=s.dur||s.over)finishScen()}}
  }else{idle+=dt;yaw=Math.sin(idle*.08)*40;pitch=4+Math.sin(idle*.13)*3}
  if(xhT>0){xhT-=dt;if(xhT<=0)$('#xh').classList.remove('hit')}
  for(let i=pops.length-1;i>=0;i--){const m=pops[i];m.userData.t+=dt;const k=m.userData.t/.25;m.scale.setScalar(.4+k*1.1);m.material.opacity=.6*(1-k);if(k>=1){scene.remove(m);m.material.dispose();pops.splice(i,1)}}
@@ -524,7 +706,7 @@ const getRadio=name=>($(`input[name="${name}"]:checked`)||{}).value;
 /* ---------- finder ---------- */
 const MODES={quick:{rounds:2,tests:4,dur:10,f:1.6},standard:{rounds:3,tests:5,dur:12,f:1.7},thorough:{rounds:4,tests:5,dur:18,f:1.8}};
 const STYLE_CM={wrist:28,hybrid:38,arm:52};
-$('#f-scen').innerHTML=Object.entries(SCEN).map(([k,s])=>`<label class="chk"><input type="checkbox" value="${k}"><span><b>${s.name}</b> <span class="mute">${s.desc}</span></span></label>`).join('');
+$('#f-scen').innerHTML=Object.entries(SCEN).filter(e=>!e[1].hidden).map(([k,s])=>`<label class="chk"><input type="checkbox" value="${k}"><span><b>${s.name}</b> <span class="mute">${s.desc}</span></span></label>`).join('');
 function readFinder(){settings.game=$('#f-game').value;settings.dpi=+$('#f-dpi').value||800;settings.sens=+$('#f-sens').value||1;settings.nosens=$('#f-nosens').checked;settings.style=getRadio('style')||'wrist';settings.mode=getRadio('mode')||'standard';settings.scen=$$('#f-scen input:checked').map(i=>i.value);settings.blind=$('#f-blind').checked;save()}
 function finderInfo(){readFinder();const cm=settings.nosens?STYLE_CM[settings.style]:cm360(settings.game,settings.sens,settings.dpi);
  $('#f-cm').textContent=settings.nosens?`Starting point: ${fmtCm(cm)} cm/360 (typical for ${settings.style} aiming).`:`= ${fmtCm(cm)} cm per 360° · ${(cm/2.54).toFixed(1)} in/360`;
@@ -608,13 +790,13 @@ const RENDER={
   $('#r-conv').innerHTML='<tr><th>Game</th><th class="r">Sensitivity</th></tr>'+GAMES.map(x=>`<tr><td>${esc(x.name)}</td><td class="r num">${fmtS(x.id,sensFor(x.id,e.cm,F.dpi))}</td></tr>`).join('');
   const ids=F.scen;$('#r-tests').innerHTML=`<tr><th class="r">cm/360</th>${ids.map(k=>`<th class="r">${SCEN[k].name}</th>`).join('')}<th class="r">Score</th></tr>`+e.pts.slice().sort((a,b)=>a.cm-b.cm).map(p=>`<tr><td class="r">${fmtCm(p.cm)}</td>${ids.map(k=>`<td class="r">${esc(p.res[k].main)}</td>`).join('')}<td class="r"><b>${p.score.toFixed(0)}</b></td></tr>`).join('');
   requestAnimationFrame(drawChart)},
- trainer(){$('#t-scen').innerHTML=Object.entries(SCEN).map(([k,s])=>`<label><input type="radio" name="tscen" value="${k}"><span style="text-align:left"><b>${s.name}</b><small>${s.desc}</small></span></label>`).join('');
+ trainer(){$('#t-scen').innerHTML=Object.entries(SCEN).filter(e=>!e[1].hidden).map(([k,s])=>`<label><input type="radio" name="tscen" value="${k}"><span style="text-align:left"><b>${s.name}</b><small>${s.desc}</small></span></label>`).join('');
   setRadio('tscen',settings.tScen);setRadio('tdur',settings.tDur);$('#t-game').innerHTML=gameOpts(settings.game);$('#t-dpi').value=settings.dpi;$('#t-sens').value=settings.sens;
   const h=store.get('history',[]);$('#t-last').style.display=h.length?'':'none';trainerInfo()},
  converter(){$('#c-game').innerHTML=gameOpts(settings.game);$('#c-sens').value=settings.sens;$('#c-dpi').value=settings.dpi;conv()},
  history(){const h=store.get('history',[]);$('#h-empty').textContent=h.length?'':'No results yet. Run the sensitivity finder to see them here.';
   $('#h-table').innerHTML=h.length?'<tr><th>Date</th><th>Game</th><th class="r">Sensitivity</th><th class="r">DPI</th><th class="r">cm/360</th><th>Style</th></tr>'+h.map(r=>`<tr><td>${new Date(r.date).toLocaleDateString()}</td><td>${esc(G(r.game).name)}</td><td class="r"><b>${fmtS(r.game,sensFor(r.game,r.cm,r.dpi))}</b></td><td class="r">${esc(r.dpi)}</td><td class="r">${fmtCm(r.cm)}</td><td>${esc(r.style)}</td></tr>`).join(''):''},
- settings(){$('#s-fov').value=settings.fov;$('#s-fovv').textContent=settings.fov;setRadio('xh',settings.xh);$('#s-sound').checked=settings.sound;rawNote()}
+ settings(){setRadio('fovmode',settings.fovMode);fovInfo();$('#k-game').innerHTML=gameOpts(settings.game);$('#k-dpi').value=settings.dpi;$('#k-sens').value=settings.sens;scaleNote();$('#s-fov').value=settings.fov;$('#s-fovv').textContent=settings.fov;setRadio('xh',settings.xh);$('#s-sound').checked=settings.sound;rawNote()}
 };
 
 /* ---------- trainer ---------- */
@@ -639,11 +821,45 @@ function conv(){const g=$('#c-game').value,s=+$('#c-sens').value,d=+$('#c-dpi').
 ['#c-game','#c-sens','#c-dpi','#c-dpi2'].forEach(s=>$(s).addEventListener('input',conv));
 
 /* ---------- settings ---------- */
-function rawNote(){$('#s-raw').textContent=rawInput===null?'Raw input: not checked yet (starts when you play).':rawInput?'Raw input: on. Mouse counts come straight from the device, unaffected by OS acceleration.':'Raw input: not supported in this browser, so turn off "Enhance pointer precision" in Windows and keep OS pointer speed at default (6/11) for accurate results. Chrome and Edge support raw input.'}
+function rawNote(){const mac=/Mac/.test(navigator.platform||'');$$('.rw').forEach(e=>{e.style.display=rawInput===false?'block':'none';e.textContent='Raw mouse input isn\'t available in this browser'+(mac?' on macOS, so macOS mouse acceleration is changing your aim. Your sensitivity here won\'t match your game. Turn acceleration off (System Settings → Mouse → Pointer acceleration) or use Windows.':', so Windows pointer settings are affecting your aim and sensitivity won\'t match your game. Use Chrome or Edge, or turn off "Enhance pointer precision" and keep pointer speed at 6/11.')+' The 360° test in Settings can measure the difference.'});$('#s-raw').textContent=rawInput===null?'Raw input: not checked yet (starts when you play).':rawInput?'Raw input: on. Mouse counts come straight from the device, unaffected by OS acceleration.':'Raw input: not supported in this browser, so turn off "Enhance pointer precision" in Windows and keep OS pointer speed at default (6/11) for accurate results. Chrome and Edge support raw input.'}
 $('#s-fov').addEventListener('input',e=>{settings.fov=+e.target.value;$('#s-fovv').textContent=settings.fov;applyFov();save()});
 $('#s-xh').addEventListener('change',()=>{settings.xh=getRadio('xh');document.documentElement.style.setProperty('--xh',settings.xh);save()});
 $('#s-sound').addEventListener('change',e=>{settings.sound=e.target.checked;save()});
 $('#h-clear').onclick=()=>{store.set('history',[]);RENDER.history()};
+
+/* ---------- FOV mode & 360° test ---------- */
+function fovInfo(){applyFov();const g=GAME_VFOV[settings.game],gm=settings.fovMode==='game'&&g;
+ $('#s-fovgame').textContent=g?`${G(settings.game).name.split(' (')[0]}: ${hfovNow().toFixed(1)}° on your screen (${g[1]})`:`${G(settings.game).name.split(' (')[0]}: not listed, uses custom`;
+ $('#s-fovwrap').style.display=gm?'none':'block'}
+$('#s-fovmode').addEventListener('change',()=>{settings.fovMode=getRadio('fovmode');save();fovInfo()});
+function scaleNote(){const k=settings.countScale||1;$('#k-scale').textContent=Math.abs(k-1)<.0005?'No correction applied.':`Correction applied: mouse movement ×${k.toFixed(3)}.`}
+function readK(){settings.game=$('#k-game').value;settings.dpi=+$('#k-dpi').value||800;settings.sens=+$('#k-sens').value||1;save();fovInfo()}
+['#k-game','#k-dpi','#k-sens'].forEach(x=>$(x).addEventListener('input',readK));
+function startCal(){readK();runPlaylist({cm:cm360(settings.game,settings.sens,settings.dpi),queue:['calib'],dur:Infinity,info:'',onQuit:()=>showScreen('settings'),
+ onDone:res=>{settings.calRuns=(settings.calRuns||[]).concat(res.calib.raw).slice(-5);save();showScreen('calres')}})}
+$('#k-start').onclick=startCal;$('#cr-again').onclick=startCal;
+$('#k-reset').onclick=()=>{settings.countScale=1;settings.calRuns=[];save();scaleNote()};
+RENDER.calres=()=>{const runs=settings.calRuns||[],last=runs[runs.length-1]||0,avg=runs.reduce((a,b)=>a+b,0)/(runs.length||1),f=360/avg,off=(avg/360-1)*100;
+ $('#cr-deg').textContent=last.toFixed(1)+'°';
+ $('#cr-msg').textContent=runs.length<2?'Measure at least twice: your hand won\'t repeat the movement perfectly, and the average is far more reliable.':
+  Math.abs(off)<1.5?`Average ${avg.toFixed(1)}° over ${runs.length} runs. That's within 1.5% of 360°: SensLab already matches your game.`:
+  `Average ${avg.toFixed(1)}° over ${runs.length} runs: SensLab turns ${Math.abs(off).toFixed(1)}% ${off>0?'more':'less'} than your game. Apply the correction to scale mouse movement ×${f.toFixed(3)}.`;
+ $('#cr-runs').innerHTML=runs.map((d,i)=>`<div class="sc"><span>Run ${i+1}</span><b class="num">${d.toFixed(1)}°</b></div>`).join('');
+ $('#cr-apply').disabled=runs.length<2||Math.abs(off)<1.5||!isFinite(f)||f<=0};
+$('#cr-apply').onclick=()=>{const runs=settings.calRuns||[],avg=runs.reduce((a,b)=>a+b,0)/runs.length;settings.countScale=clamp((settings.countScale||1)*360/avg,.25,4);settings.calRuns=[];save();showScreen('settings')};
+
+/* ---------- roach rush screens ---------- */
+function roachInfo(){settings.game=$('#r-g').value;settings.dpi=+$('#r-dpi').value||800;settings.sens=+$('#r-s').value||1;save();
+ $('#r-cm').textContent=`= ${fmtCm(cm360(settings.game,settings.sens,settings.dpi))} cm per 360°`;
+ const b=store.get('roachBest',null);$('#r-best').textContent=b?`Best: ${b.score} points, wave ${b.wave}`:''}
+RENDER.roach=()=>{$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=settings.dpi;$('#r-s').value=settings.sens;roachInfo()};
+['#r-g','#r-dpi','#r-s'].forEach(x=>$(x).addEventListener('input',roachInfo));
+function startRoach(){roachInfo();runPlaylist({cm:cm360(settings.game,settings.sens,settings.dpi),queue:['roach'],dur:Infinity,info:'',onQuit:()=>showScreen('roach'),
+ onDone:res=>{const r=res.roach,old=store.get('roachBest',null),pb=!old||r.score>old.score;if(pb)store.set('roachBest',{score:r.score,wave:r.wave});
+  $('#ro-wave').textContent=`Game over · wave ${r.wave}`;$('#ro-score').textContent=r.score;
+  $('#ro-pb').textContent=pb?(old?`New best! Previous: ${old.score}`:'First game: that\'s your best to beat.'):`Best: ${old.score}`;
+  $('#ro-stats').innerHTML=r.stats.map(([a,b])=>`<div class="sc"><span>${a}</span><b class="num">${esc(b)}</b></div>`).join('');showScreen('roachover')}})}
+$('#r-start').onclick=startRoach;$('#ro-again').onclick=startRoach;
 
 document.documentElement.style.setProperty('--xh',settings.xh);
 resize();RENDER.menu();requestAnimationFrame(frame);
