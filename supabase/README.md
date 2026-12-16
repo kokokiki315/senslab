@@ -5,6 +5,7 @@ Until you do this, the leaderboard shows each player's own best runs from their 
 
 1. Create a free account at https://supabase.com and click **New project**. Any name and region are fine.
 2. Open **SQL Editor → New query**, paste the contents of [`schema.sql`](schema.sql), and click **Run**.
+   (If you ran an older version of it, run it again: it adds the game, sensitivity, DPI and cm/360 columns.)
 3. Open **Project Settings → API** (or **Data API**) and copy:
    - the **Project URL**, like `https://abcdefgh.supabase.co`
    - the **anon / public** key (a long `eyJ...` string, or `sb_publishable_...` on newer projects)
