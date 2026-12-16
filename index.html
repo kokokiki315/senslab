@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Roach Rush – Free 3D Cockroach Smashing Aim Game | Sensitivity Finder</title>
 <meta name="description" content="Roach Rush: a free 3D horror aim game in your browser. Cockroaches swarm you from every side in a dark basement. Turn, aim and smash them with real FPS mouse sensitivity. Plus a free mouse sensitivity finder and converter for Valorant, CS2 and Apex.">
 <link rel="canonical" href="https://kokokiki315.github.io/senslab/">
@@ -103,6 +103,17 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 #flash{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,60,.55));opacity:0;transition:opacity .45s}
 #flash.on{opacity:1;transition:none}
 #fade{position:absolute;inset:0;background:#000;opacity:0}
+#tc,.tbtn,#t-pause,#rotate,.touch-only{display:none}
+.touch .pc-only{display:none!important}
+.touch .touch-only{display:block}
+.touch #tc{display:block;position:absolute;inset:0;pointer-events:auto;touch-action:none}
+.touch .tbtn{display:grid;place-items:center;position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(255,201,77,.22);border:2px solid rgba(255,201,77,.75);color:#ffe9b0;font-family:"Chakra Petch";font-weight:700;padding:0;-webkit-user-select:none;user-select:none}
+.touch .tbtn.down{background:rgba(255,201,77,.55)}
+.touch #t-fire{right:max(28px,env(safe-area-inset-right));bottom:56px;width:104px;height:104px;font-size:20px}
+.touch #t-fire2{left:max(28px,env(safe-area-inset-left));bottom:150px;width:76px;height:76px;font-size:15px;opacity:.85}
+.touch #t-pause{display:block;position:absolute;top:16px;left:max(16px,env(safe-area-inset-left));pointer-events:auto;width:48px;height:48px;padding:0;border-radius:10px;background:rgba(8,11,18,.75);font-weight:700}
+@media (orientation:portrait){.touch #rotate{display:block;position:absolute;top:90px;left:50%;transform:translateX(-50%);background:rgba(8,6,4,.8);border:1px solid #4a3a22;color:#ffc94d;padding:8px 14px;border-radius:10px;font-size:14px;white-space:nowrap}}
+@media (max-width:700px){#hudtop{top:12px;gap:8px}#hudtop div{padding:4px 10px}#hudtop b{font-size:18px}#hudtop small{font-size:11px}}
 .rw{display:none;background:#3a1620;border:1px solid #7a2a3c;color:#ffd0d8;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
 </style>
 <div id="hud">
@@ -115,6 +126,11 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
   <div id="banner"></div>
   <div id="flash"></div>
   <div id="fade"></div>
+  <div id="tc"></div>
+  <button id="t-fire" class="tbtn" aria-label="Slap">SLAP</button>
+  <button id="t-fire2" class="tbtn" aria-label="Slap">SLAP</button>
+  <button id="t-pause" aria-label="Pause">II</button>
+  <div id="rotate">Turn your phone sideways for the best view</div>
   <div id="cd"></div><div id="cdsub"></div>
   <div id="xh"><i class="d"></i><i class="h1"></i><i class="h2"></i><i class="v1"></i><i class="v2"></i></div>
 </div>
@@ -138,18 +154,20 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .tile .k{font-family:"Chakra Petch";color:var(--acc);font-size:13px}
 .tile.main{background:linear-gradient(135deg,#0f3b2a,#10141f 70%);border-color:#1f6b4c}
 #last{display:none;margin-bottom:16px}
+@media (max-height:560px){#s-menu .top{margin-bottom:8px}#s-menu .hero{min-height:calc(100vh - 80px);padding:0 0 2vh}#s-menu h1{font-size:clamp(40px,13vh,64px);margin-bottom:8px}#s-menu h1 br{display:none}#s-menu .lead{font-size:15px;margin-bottom:14px;max-width:620px}.rr-k{margin-bottom:4px;font-size:13px}.play{min-height:52px;padding:10px 36px;font-size:20px}.rr-meta{margin-top:10px}}
 </style>
 <section class="screen on" id="s-menu"><div class="wrap">
   <div class="top"><div class="logo"><i style="border-color:#ffc94d"></i>Roach Rush <span class="mute small" style="font-family:Inter;font-weight:400">by SensLab</span></div><button class="ghost" data-go="settings" style="background:rgba(10,8,6,.6)">Settings</button></div>
   <div class="rw"></div>
   <div class="hero">
     <p class="rr-k">Free 3D browser game · no download</p>
-    <h1>Roach<br>Rush</h1>
+    <h1>Roach <br>Rush</h1>
     <p class="lead">Something is moving in the walls. You're alone in a basement with a flickering bulb and a flashlight, and cockroaches are pouring out of every crack, coming for you from all sides. Turn, aim, smash. Don't let them reach you.</p>
     <div class="row"><button class="play" id="m-play">Play</button></div>
     <div class="rr-meta"><span id="m-best"></span><span id="m-sens"></span><button data-go="roach">Sensitivity &amp; how to play</button><button id="m-music">Music: on</button></div>
   </div>
-  <div class="tools">
+  <p class="touch-only mute small" style="margin:0 0 20px">The aim tools below (sensitivity finder, trainer, converter) are made for a PC with a mouse. Open this page on your computer to use them.</p>
+  <div class="tools pc-only">
     <h2>Aim tools</h2>
     <p class="mute" style="margin:0 0 16px">The same raw-input engine also finds your ideal mouse sensitivity for Valorant, CS2, Apex and more.</p>
     <div class="card" id="last"></div>
@@ -392,12 +410,18 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
     </div>
     <div class="card">
       <h3 style="margin-top:0">Your sensitivity</h3>
+      <div class="pc-only">
       <label class="f"><span>Game</span><select id="r-g"></select></label>
       <div class="grid g2" style="gap:12px">
         <label class="f"><span>DPI</span><input id="r-dpi" type="number" min="100" step="50"></label>
         <label class="f"><span>Sensitivity</span><input id="r-s" type="number" min="0.001" step="0.001"></label>
       </div>
       <p class="mute small" id="r-cm"></p>
+      </div>
+      <div class="touch-only">
+        <p class="mute small" style="margin-top:0">Drag anywhere on the screen to look around. Tap SLAP (either side) to hit what's under the crosshair. Hold SLAP and drag to aim and hit in one motion.</p>
+        <label class="f"><span>Touch sensitivity: <b class="tsv"></b></span><input class="ts" type="range" min="0.3" max="3" step="0.05" style="width:100%;accent-color:#ffc94d"></label>
+      </div>
       <button class="pri" id="r-start" style="width:100%;background:#ffc94d;border-color:#ffc94d;color:#1a1200">Start Roach Rush</button>
       <p class="mute small" id="r-best"></p>
     </div>
@@ -428,7 +452,12 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
 <section class="screen" id="s-settings"><div class="wrap" style="max-width:640px">
   <div class="top"><div class="logo"><i></i>Settings</div><button class="ghost" data-go="menu">Back</button></div>
   <div class="rw"></div>
-  <div class="card" style="margin-bottom:16px">
+  <div class="card touch-only" style="margin-bottom:16px">
+    <h3 style="margin-top:0">Touch controls</h3>
+    <label class="f"><span>Touch sensitivity: <b class="tsv"></b></span><input class="ts" type="range" min="0.3" max="3" step="0.05" style="width:100%;accent-color:#ffc94d"></label>
+    <label class="chk"><input type="checkbox" id="s-lq"><span>Battery saver graphics (lower resolution, fewer roaches in the finale)</span></label>
+  </div>
+  <div class="card pc-only" style="margin-bottom:16px">
     <h3 style="margin-top:0">Match your game's feel</h3>
     <p class="mute small">Same cm/360 can still feel different if the field of view differs or the browser isn't reading raw mouse input. Fix both here.</p>
     <label class="f"><span>Field of view</span>
@@ -497,11 +526,13 @@ const gameOpts=sel=>GAMES.map(g=>`<option value="${g.id}"${g.id===sel?' selected
 /* ---------- settings ---------- */
 const settings=Object.assign({game:'cs2',dpi:800,sens:1.5,fov:103,style:'wrist',sound:true,xh:'#3dffa8',blind:true,mode:'standard',scen:['grid','track'],tScen:'grid',tDur:60,nosens:false,fovMode:'game',countScale:1,calRuns:[]},store.get('settings',{}));
 const save=()=>store.set('settings',settings);
+const TOUCH=matchMedia('(pointer: coarse)').matches&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);
+if(TOUCH)document.body.classList.add('touch');
 
 /* ---------- three.js scene ---------- */
 const canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(TOUCH?Math.min(devicePixelRatio,settings.lq?1:1.5):Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=!TOUCH;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x07090f);scene.fog=new THREE.Fog(0x07090f,40,95);
 const camera=new THREE.PerspectiveCamera(70,1,0.05,300);camera.rotation.order='YXZ';scene.add(camera);
 const trainRoom=new THREE.Group();scene.add(trainRoom);
@@ -911,7 +942,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   const x=side<2?(side?ex:-ex):rnd(-hw,hw),y=side>=2?(side===2?ey:-ey):rnd(-hh,hh),tx=rnd(-hw*.75,hw*.75),ty=rnd(-hh*.75,hh*.75),L=Math.hypot(tx-x,ty-y),sp=rnd(.7,1.6)*hh;
   w.position.set(x,y,-d);const R={w,m,vx:(tx-x)/L*sp,vy:(ty-y)/L*sp,t:rnd(0,5),go:L/sp,ph:0};w.rotation.z=Math.atan2(R.vy,R.vx)-Math.PI/2;camera.add(w);extras.push(w);s.swarm.push(R)},
  finale(s,dt){const k=s.dying+=dt;
-  const want=Math.min(75,k*k*12+k*10);while(s.swarm.length<want)this.screenRoach(s);
+  const want=Math.min(TOUCH?(settings.lq?20:35):75,k*k*12+k*10);while(s.swarm.length<want)this.screenRoach(s);
   for(const R of s.swarm){R.t+=dt;R.go-=dt;if(R.go<0&&Math.random()<dt*2.5){const a=Math.random()*7,sp=Math.hypot(R.vx,R.vy)*rnd(.4,.8);R.vx=Math.cos(a)*sp;R.vy=Math.sin(a)*sp;R.w.rotation.z=a-Math.PI/2}
    R.w.position.x+=R.vx*dt;R.w.position.y+=R.vy*dt;
    for(const L of R.m.legs){L.piv.rotation.y=L.base+Math.sin(R.t*42+L.grp*Math.PI)*.45*L.sd;L.fem.rotation.z=.55+Math.max(0,Math.cos(R.t*42+L.grp*Math.PI))*.4}
@@ -974,7 +1005,7 @@ SCEN.calib={name:'360° test',hidden:true,cdmsg:'Keep the mouse still on your st
 /* ---------- game runner ---------- */
 const game={active:false,paused:false,phase:'idle',mouseDown:false};
 let wantUnlock=false;
-function lock(){
+function lock(){if(TOUCH){if(game.active){game.paused=false;showScreen(null)}return}
  const fail=()=>{if(game.active)showPause('Mouse lock unavailable','This page couldn\'t lock the mouse. Click Resume to try again. If it keeps failing, open the page in its own browser tab.')};
  let p;try{p=canvas.requestPointerLock({unadjustedMovement:true})}catch(e){p=null}
  if(p&&p.then){p.then(()=>{rawInput=true;rawNote()}).catch(()=>{rawInput=false;rawNote();try{const q=canvas.requestPointerLock();if(q&&q.catch)q.catch(fail)}catch(e){fail()}})}
@@ -1103,7 +1134,7 @@ const ro=new ResizeObserver(()=>{if($('#s-results').classList.contains('on')&&F&
 
 /* ---------- renderers ---------- */
 const RENDER={
- menu(){const rb=store.get('roachBest',null);$('#m-best').innerHTML=rb?`Best <b>${esc(rb.score)}</b> · wave ${esc(rb.wave)}`:'';$('#m-sens').textContent=`Your sensitivity: ${G(settings.game).name.split(' (')[0]} ${settings.sens} at ${settings.dpi} DPI`;const h=store.get('history',[]);const el=$('#last');if(h.length){const r=h[0];el.style.display='block';el.innerHTML=`<p class="mute small" style="margin:0">Last finder result</p><div class="big" style="font-size:44px">${esc(fmtS(r.game,sensFor(r.game,r.cm,r.dpi)))}</div><p style="margin:6px 0 0">${esc(G(r.game).name)} at ${esc(r.dpi)} DPI · ${fmtCm(r.cm)} cm/360</p>`}else el.style.display='none'},
+ menu(){const rb=store.get('roachBest',null);$('#m-best').innerHTML=rb?`Best <b>${esc(rb.score)}</b> · wave ${esc(rb.wave)}`:'';$('#m-sens').textContent=TOUCH?`Touch sensitivity ×${(settings.tsens??1).toFixed(2)}`:`Your sensitivity: ${G(settings.game).name.split(' (')[0]} ${settings.sens} at ${settings.dpi} DPI`;tsUI();const h=store.get('history',[]);const el=$('#last');if(h.length){const r=h[0];el.style.display='block';el.innerHTML=`<p class="mute small" style="margin:0">Last finder result</p><div class="big" style="font-size:44px">${esc(fmtS(r.game,sensFor(r.game,r.cm,r.dpi)))}</div><p style="margin:6px 0 0">${esc(G(r.game).name)} at ${esc(r.dpi)} DPI · ${fmtCm(r.cm)} cm/360</p>`}else el.style.display='none'},
  finder(){$('#f-game').innerHTML=gameOpts(settings.game);$('#f-dpi').value=settings.dpi;$('#f-sens').value=settings.sens;$('#f-nosens').checked=settings.nosens;$('#f-blind').checked=settings.blind;setRadio('style',settings.style);setRadio('mode',settings.mode);$$('#f-scen input').forEach(i=>i.checked=settings.scen.includes(i.value));finderInfo()},
  between(){const total=F.rounds*F.tests,done=F.data.length;$('#b-bar').style.width=(done/total*100)+'%';$('#b-round').textContent=`Round ${F.round+1} of ${F.rounds}`;
   $('#b-prog').textContent=`${done} of ${total} tests done`+(F.round>0?` · range narrowed to ${fmtCm(F.center/F.factor)}–${fmtCm(F.center*F.factor)} cm/360`:'');
@@ -1125,7 +1156,7 @@ const RENDER={
  converter(){$('#c-game').innerHTML=gameOpts(settings.game);$('#c-sens').value=settings.sens;$('#c-dpi').value=settings.dpi;conv()},
  history(){const h=store.get('history',[]);$('#h-empty').textContent=h.length?'':'No results yet. Run the sensitivity finder to see them here.';
   $('#h-table').innerHTML=h.length?'<tr><th>Date</th><th>Game</th><th class="r">Sensitivity</th><th class="r">DPI</th><th class="r">cm/360</th><th>Style</th></tr>'+h.map(r=>`<tr><td>${new Date(r.date).toLocaleDateString()}</td><td>${esc(G(r.game).name)}</td><td class="r"><b>${fmtS(r.game,sensFor(r.game,r.cm,r.dpi))}</b></td><td class="r">${esc(r.dpi)}</td><td class="r">${fmtCm(r.cm)}</td><td>${esc(r.style)}</td></tr>`).join(''):''},
- settings(){musLabel();$('#s-mvol').value=settings.musVol??.6;setRadio('fovmode',settings.fovMode);fovInfo();$('#k-game').innerHTML=gameOpts(settings.game);$('#k-dpi').value=settings.dpi;$('#k-sens').value=settings.sens;scaleNote();$('#s-fov').value=settings.fov;$('#s-fovv').textContent=settings.fov;setRadio('xh',settings.xh);$('#s-sound').checked=settings.sound;rawNote()}
+ settings(){musLabel();tsUI();$('#s-lq').checked=!!settings.lq;$('#s-mvol').value=settings.musVol??.6;setRadio('fovmode',settings.fovMode);fovInfo();$('#k-game').innerHTML=gameOpts(settings.game);$('#k-dpi').value=settings.dpi;$('#k-sens').value=settings.sens;scaleNote();$('#s-fov').value=settings.fov;$('#s-fovv').textContent=settings.fov;setRadio('xh',settings.xh);$('#s-sound').checked=settings.sound;rawNote()}
 };
 
 /* ---------- trainer ---------- */
@@ -1183,14 +1214,30 @@ $('#cr-apply').onclick=()=>{const runs=settings.calRuns||[],avg=runs.reduce((a,b
 function roachInfo(){settings.game=$('#r-g').value;settings.dpi=+$('#r-dpi').value||800;settings.sens=+$('#r-s').value||1;save();
  $('#r-cm').textContent=`= ${fmtCm(cm360(settings.game,settings.sens,settings.dpi))} cm per 360°`;
  const b=store.get('roachBest',null);$('#r-best').textContent=b?`Best: ${b.score} points, wave ${b.wave}`:''}
-RENDER.roach=()=>{$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=settings.dpi;$('#r-s').value=settings.sens;roachInfo()};
+RENDER.roach=()=>{tsUI();$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=settings.dpi;$('#r-s').value=settings.sens;roachInfo()};
 ['#r-g','#r-dpi','#r-s'].forEach(x=>$(x).addEventListener('input',roachInfo));
-function startRoach(){roachInfo();runPlaylist({cm:cm360(settings.game,settings.sens,settings.dpi),queue:['roach'],dur:Infinity,info:'',onQuit:()=>showScreen('roach'),
+function startRoach(){roachInfo();if(TOUCH){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}runPlaylist({cm:cm360(settings.game,settings.sens,settings.dpi),queue:['roach'],dur:Infinity,info:'',onQuit:()=>showScreen('roach'),
  onDone:res=>{const r=res.roach,old=store.get('roachBest',null),pb=!old||r.score>old.score;if(pb)store.set('roachBest',{score:r.score,wave:r.wave});
   $('#ro-wave').textContent=`Eaten alive · wave ${r.wave}`;$('#ro-score').textContent=r.score;
   $('#ro-pb').textContent=pb?(old?`New best! Previous: ${old.score}`:'First game: that\'s your best to beat.'):`Best: ${old.score}`;
   $('#ro-stats').innerHTML=r.stats.map(([a,b])=>`<div class="sc"><span>${a}</span><b class="num">${esc(b)}</b></div>`).join('');showScreen('roachover')}})}
 $('#r-start').onclick=startRoach;$('#m-music').onclick=()=>{settings.music=settings.music===false;save();musLabel()};$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
+
+/* ---------- touch controls (mobile) ---------- */
+function tsUI(){const v=settings.tsens??1;$$('.ts').forEach(i=>i.value=v);$$('.tsv').forEach(b=>b.textContent='×'+v.toFixed(2))}
+$$('.ts').forEach(i=>i.addEventListener('input',e=>{settings.tsens=+e.target.value;save();tsUI()}));
+$('#s-lq').addEventListener('change',e=>{settings.lq=e.target.checked;save();renderer.setPixelRatio(Math.min(devicePixelRatio,settings.lq?1:1.5));resize()});
+const touches=new Map();let fires=0;
+function fireDown(btn){fires++;btn.classList.add('down');game.mouseDown=true;if(game.phase==='play'&&SCEN[game.id].click)SCEN[game.id].click(game.s)}
+function tStart(e,btn){if(!game.active||game.paused)return;e.preventDefault();for(const t of e.changedTouches){touches.set(t.identifier,{x:t.clientX,y:t.clientY,btn});if(btn)fireDown(btn)}}
+function tMove(e){if(!game.active||!touches.size)return;e.preventDefault();const k=.2*(settings.tsens??1);
+ for(const t of e.changedTouches){const T=touches.get(t.identifier);if(!T)continue;const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;if(game.paused)continue;yaw-=dx*k;pitch=clamp(pitch-dy*k,-89,89)}}
+function tEnd(e){for(const t of e.changedTouches){const T=touches.get(t.identifier);if(T&&T.btn){T.btn.classList.remove('down');fires=Math.max(0,fires-1);if(!fires)game.mouseDown=false}touches.delete(t.identifier)}}
+$('#tc').addEventListener('touchstart',e=>tStart(e,null),{passive:false});
+for(const b of[$('#t-fire'),$('#t-fire2')])b.addEventListener('touchstart',e=>tStart(e,b),{passive:false});
+document.addEventListener('touchmove',tMove,{passive:false});document.addEventListener('touchend',tEnd);document.addEventListener('touchcancel',tEnd);
+$('#t-pause').addEventListener('touchstart',e=>{e.preventDefault();if(game.active&&!game.paused){touches.clear();fires=0;game.mouseDown=false;$$('.tbtn').forEach(b=>b.classList.remove('down'));showPause('Paused','Tap Resume to keep playing.')}},{passive:false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game.active&&!game.paused&&TOUCH)showPause('Paused','Tap Resume to keep playing.')});
 
 document.documentElement.style.setProperty('--xh',settings.xh);
 resize();RENDER.menu();attractOn();musMode('menu');musLabel();requestAnimationFrame(frame);
