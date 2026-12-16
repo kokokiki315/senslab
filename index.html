@@ -147,7 +147,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
     <h1>Roach<br>Rush</h1>
     <p class="lead">Something is moving in the walls. You're alone in a basement with a flickering bulb and a flashlight, and cockroaches are pouring out of every crack, coming for you from all sides. Turn, aim, smash. Don't let them reach you.</p>
     <div class="row"><button class="play" id="m-play">Play</button></div>
-    <div class="rr-meta"><span id="m-best"></span><span id="m-sens"></span><button data-go="roach">Sensitivity &amp; how to play</button></div>
+    <div class="rr-meta"><span id="m-best"></span><span id="m-sens"></span><button data-go="roach">Sensitivity &amp; how to play</button><button id="m-music">Music: on</button></div>
   </div>
   <div class="tools">
     <h2>Aim tools</h2>
@@ -459,7 +459,9 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
         <label><input type="radio" name="xh" value="#ffe14d"><span style="color:#ffe14d">Yellow</span></label>
         <label><input type="radio" name="xh" value="#ff5ce1"><span style="color:#ff5ce1">Pink</span></label>
       </div></label>
-    <label class="chk"><input type="checkbox" id="s-sound"><span>Hit sounds</span></label>
+    <label class="chk"><input type="checkbox" id="s-sound"><span>Sound effects</span></label>
+    <label class="chk"><input type="checkbox" id="s-music"><span>Background music in Roach Rush (press M anytime to toggle)</span></label>
+    <label class="f"><span>Music volume</span><input id="s-mvol" type="range" min="0" max="1" step="0.05" style="width:100%;accent-color:var(--acc)"></label>
     <p class="small mute" id="s-raw">Raw input: not checked yet (starts when you play).</p>
   </div>
 </div></section>
@@ -692,6 +694,53 @@ function crunch(pan){burst(.07,'bandpass',2600,.9,.8,pan);setTimeout(()=>burst(.
 function hiss(dur=1,pan=0,g=.35){burst(dur,'highpass',4200,g,.7,pan)}
 function biteSfx(){hiss(.5,0,.6);burst(.35,'bandpass',1800,.9,2);thump(70,.35,.9)}
 
+/* ---------- background music (generated live, adapts to danger) ---------- */
+const MUS={want:'off',mode:'off',cur:0,int:0,unlocked:false,built:false,next:0,dying:false};
+function musCtx(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function musBuild(){const a=musCtx();if(!a)return false;const N=MUS;
+ N.out=a.createGain();N.out.gain.value=0;N.out.connect(a.destination);
+ const len=a.sampleRate*3.5,ir=a.createBuffer(2,len,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+ N.rev=a.createConvolver();N.rev.buffer=ir;const rg=a.createGain();rg.gain.value=.9;N.rev.connect(rg).connect(N.out);
+ const osc=(type,f,dest,det=0)=>{const o=a.createOscillator();o.type=type;o.frequency.value=f;o.detune.value=det;o.connect(dest);o.start();return o};
+ const lfo=(rate,depth,param,base)=>{const o=a.createOscillator();o.frequency.value=rate;const g=a.createGain();g.gain.value=depth;o.connect(g).connect(param);if(base!=null)param.value=base;o.start()};
+ // drone
+ const dl=a.createBiquadFilter();dl.type='lowpass';dl.Q.value=5;lfo(.05,110,dl.frequency,230);N.drone=a.createGain();N.drone.gain.value=.2;dl.connect(N.drone);N.drone.connect(N.out);N.drone.connect(N.rev);
+ osc('sawtooth',55,dl);osc('sawtooth',55,dl,9);osc('sine',27.5,dl);
+ // dissonant pad (A, C, D#, G#)
+ const pl=a.createBiquadFilter();pl.type='lowpass';pl.frequency.value=1100;N.pad=a.createGain();N.pad.gain.value=.12;pl.connect(N.pad);N.pad.connect(N.rev);const pd=a.createGain();pd.gain.value=.25;N.pad.connect(pd).connect(N.out);
+ [110,130.81,155.56,207.65].forEach((f,i)=>{const g=a.createGain();g.gain.value=0;lfo(.03+i*.017,.5,g.gain,.5);osc('triangle',f,g,i*3);g.connect(pl)});
+ // tension strings: high, dissonant, tremolo
+ const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1150;bp.Q.value=5;const tr=a.createGain();lfo(7.5,.5,tr.gain,.5);N.ten=a.createGain();N.ten.gain.value=0;
+ osc('sawtooth',1046.5,bp);osc('sawtooth',1108.7,bp,5);bp.connect(tr).connect(N.ten);N.ten.connect(N.rev);N.ten.connect(N.out);
+ // low pulsing cello-ish ostinato voice
+ N.bus=a.createGain();N.bus.gain.value=1;N.bus.connect(N.out);const bs=a.createGain();bs.gain.value=.35;N.bus.connect(bs).connect(N.rev);
+ N.built=true;return true}
+function mBeat(t,f,g,dur=.2){const a=actx,o=a.createOscillator(),e=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+dur);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.008);e.gain.exponentialRampToValueAtTime(1e-4,t+dur);o.connect(e).connect(MUS.bus);o.start(t);o.stop(t+dur+.02)}
+function mHat(t,g){const a=actx,s=a.createBufferSource();s.buffer=noiseBuf(a);const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const e=a.createGain();e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(1e-4,t+.05);s.connect(f).connect(e).connect(MUS.bus);s.start(t,Math.random());s.stop(t+.07)}
+function mNote(t,f,g,dur,type='sawtooth',cut=700){const a=actx,o=a.createOscillator(),lp=a.createBiquadFilter(),e=a.createGain();o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.setValueAtTime(cut*2,t);lp.frequency.exponentialRampToValueAtTime(cut*.5,t+dur);
+ e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.02);e.gain.exponentialRampToValueAtTime(1e-4,t+dur);o.connect(lp).connect(e).connect(MUS.bus);o.start(t);o.stop(t+dur+.05)}
+function sting(kind){if(!MUS.built||MUS.mode==='off')return;const a=actx,t=a.currentTime+.02;
+ if(kind==='wave'){mBeat(t,48,.9,1.6);const s=a.createBufferSource();s.buffer=noiseBuf(a);const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(150,t);f.frequency.exponentialRampToValueAtTime(3200,t+1.4);const e=a.createGain();e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.25,t+1.2);e.gain.linearRampToValueAtTime(0,t+1.5);s.connect(f).connect(e).connect(MUS.rev);s.start(t);s.stop(t+1.6)}
+ if(kind==='hisser')[110,116.5,164.8,174.6].forEach((f,i)=>mNote(t+i*.01,f,.18,1.8,'sawtooth',1400));
+ if(kind==='death'){[55,58.3,82.4,87.3,110,116.5].forEach(f=>mNote(t,f,.16,3.6,'sawtooth',900));mBeat(t,40,1,2.5)}}
+const OSTI=[0,0,3,0,0,6,0,1];
+function musTick(dt){const want=settings.music===false?'off':MUS.want;if(!MUS.unlocked)return;
+ if(want!=='off'&&!MUS.built&&!musBuild())return;if(!MUS.built)return;MUS.mode=want;const a=actx,now=a.currentTime;
+ const paused=game.active&&game.paused,base=want==='game'?1:want==='menu'?.55:0,vol=(settings.musVol??.6)*base*(paused?.25:1)*(MUS.fadeOut??1);
+ MUS.out.gain.setTargetAtTime(vol,now,.4);if(want==='off'){MUS.next=0;return}
+ const target=want==='game'?MUS.int:0;MUS.cur+=(target-MUS.cur)*Math.min(1,dt*1.5);const c=MUS.cur;
+ MUS.drone.gain.setTargetAtTime(.18+c*.12,now,.3);MUS.ten.gain.setTargetAtTime(Math.pow(c,1.6)*.11,now,.3);MUS.pad.gain.setTargetAtTime(.12-c*.04,now,.5);
+ const bpm=want==='menu'?46:58+c*96,beat=60/bpm;if(MUS.next<now)MUS.next=now+.05;MUS.step=MUS.step||0;
+ while(MUS.next<now+.15){const t=MUS.next;
+  if(!paused){mBeat(t,64,.55+c*.3);mBeat(t+Math.min(.18,beat*.32),52,.3+c*.2,.16);
+   if(want==='game'&&c>.25){const n=OSTI[MUS.step%8];mNote(t,55*Math.pow(2,n/12),.05+c*.07,beat*.9,'sawtooth',500+c*900)}
+   if(want==='game'&&c>.5){mHat(t+beat/2,.05*c);if(c>.75){mHat(t+beat/4,.03);mHat(t+beat*.75,.03)}}}
+  MUS.step++;MUS.next+=beat}}
+function musMode(m){MUS.want=m;if(m!=='game'){MUS.int=0;MUS.fadeOut=1}}
+const unlockMus=()=>{MUS.unlocked=true;musCtx()};addEventListener('pointerdown',unlockMus,{capture:true});addEventListener('keydown',unlockMus,{capture:true});
+addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!/INPUT|SELECT/.test(e.target.tagName)){settings.music=settings.music===false;save();musLabel()}});
+function musLabel(){const b=$('#m-music');if(b)b.textContent='Music: '+(settings.music===false?'off':'on');const c=$('#s-music');if(c)c.checked=settings.music!==false}
+
 /* ---------- roach rush: the roaches ---------- */
 const ROACH={
  crawler:{s:1,speed:2.4,hp:1,pts:100,pal:'amer',wings:true,freeze:true},
@@ -765,8 +814,8 @@ function drawRoachOv(s){const pr=devicePixelRatio||1,w=innerWidth,h=innerHeight;
 const fmtT=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
 
 SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving in the walls',lab3:'Lives',
- start(s){Object.assign(s,{score:0,lives:5,wave:0,kills:0,shots:0,hits:0,combo:0,maxCombo:0,list:[],corpses:[],faces:[],swarm:[],dying:-1,pend:[],toSpawn:0,spawnT:0,breakT:.6,fk:1,fseq:0,fon:true,boost:0})},
- nextWave(s){s.wave++;s.toSpawn=5+s.wave*3;s.gap=Math.max(.35,1.5*Math.pow(.9,s.wave-1));s.spawnT=.5;showBanner('Wave '+s.wave)},
+ start(s){musMode('game');Object.assign(s,{score:0,lives:5,wave:0,kills:0,shots:0,hits:0,combo:0,maxCombo:0,list:[],corpses:[],faces:[],swarm:[],dying:-1,pend:[],toSpawn:0,spawnT:0,breakT:.6,fk:1,fseq:0,fon:true,boost:0})},
+ nextWave(s){s.wave++;s.toSpawn=5+s.wave*3;s.gap=Math.max(.35,1.5*Math.pow(.9,s.wave-1));s.spawnT=.5;showBanner('Wave '+s.wave);sting('wave')},
  hole(s,front){if(s.wave>=5&&Math.random()<.12)return HOLES.drain;let c=HOLES;if(front){const f=HOLES.filter(h=>Math.abs(wrapA(Math.atan2(-h.x,-h.z)-yaw*D2R))<1.4);if(f.length)c=f}return c[Math.random()*c.length|0]},
  event(s){const w=s.wave,r=Math.random(),h=this.hole(s,w===1);
   if(w>=3&&r<.16){for(let k=0;k<6;k++)s.pend.push({type:'nymph',h,at:s.time+k*.14});return}
@@ -774,7 +823,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
  spawn(s,type,h){const T=ROACH[type],m=makeRoach(type),x=h.x+rnd(-.3,.3),z=h.z+rnd(-.3,.3);
   const ro={type,T,m,x,z,fy:0,h:Math.atan2(-x,-z),hp:T.hp,t:rnd(0,9),ph:0,bt:0,mul:1,jit:0,spd:T.speed*(1+.06*(s.wave-1))*rnd(.9,1.1),fl:0,state:'crawl'};
   m.hit.userData.roach=ro;addExtra(m.g);targets.push(m.hit);s.list.push(ro);this.place(ro);
-  if(type==='hisser'){hiss(1.3,this.pan(ro),.4);s.boost=5}},
+  if(type==='hisser'){hiss(1.3,this.pan(ro),.4);s.boost=5;sting('hisser')}},
  pan(ro){const y=yaw*D2R,d=Math.hypot(ro.x,ro.z)||1;return(ro.x*Math.cos(y)-ro.z*Math.sin(y))/d},
  place(ro){ro.m.g.position.set(ro.x,FLOOR+ro.fy,ro.z)},
  unlist(s,ro){s.list.splice(s.list.indexOf(ro),1);ro.m.g.remove(ro.m.hit);removeTarget(ro.m.hit)},
@@ -787,7 +836,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
  bite(s,ro){this.unlist(s,ro);dropExtra(ro.m.g);s.lives--;s.combo=0;hurt();shake=.55;biteSfx();
   const m=makeRoach(ro.type==='hisser'?'hisser':'crawler');m.g.remove(m.hit);m.hit.material.dispose();m.g.scale.setScalar(ro.type==='hisser'?.22:.32);m.g.rotation.set(-Math.PI/2,0,rnd(-.5,.5));m.g.position.set(rnd(-.25,.25),-.8,-.72);
   camera.add(m.g);extras.push(m.g);s.faces.push({m,t:0});if(s.lives<=0&&s.dying<0)this.die(s)},
- die(s){s.dying=0;s.toSpawn=0;s.pend=[];s.combo=0;hiss(3,0,.55);thump(55,.8,1);$('#banner').classList.remove('on')},
+ die(s){sting('death');MUS.int=1;s.dying=0;s.toSpawn=0;s.pend=[];s.combo=0;hiss(3,0,.55);thump(55,.8,1);$('#banner').classList.remove('on')},
  screenRoach(s){const d=rnd(.42,1.05),hh=d*Math.tan(camera.fov*D2R/2),hw=hh*camera.aspect,r=Math.random(),type=r<.14?'runner':r<.22?'nymph':r<.26?'hisser':'crawler',m=makeRoach(type);
   m.g.remove(m.hit);m.hit.material.dispose();m.g.scale.setScalar(rnd(.3,.62)*hh);m.g.rotation.set(-Math.PI/2,0,0);
   const w=new THREE.Group();w.add(m.g);const side=Math.random()*4|0,ex=hw*1.25,ey=hh*1.25;
@@ -803,7 +852,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   if(AU.sk){AU.sk.gain.setTargetAtTime(Math.min(1.2,.5+k*.25),actx.currentTime,.1);AU.pan.pan.setTargetAtTime(Math.sin(k*3)*.4,actx.currentTime,.1)}
   if(Math.random()<dt*5)burst(rnd(.05,.15),'bandpass',rnd(1500,4000),.35,1.5,rnd(-1,1));
   if(k>2.1){flash.intensity=k>3.1?0:Math.random()<.45?0:2.3;bulbLight.intensity=0;bulbMat.emissiveIntensity=0}
-  $('#fade').style.opacity=clamp((k-2.5)/1.1,0,1);
+  $('#fade').style.opacity=clamp((k-2.5)/1.1,0,1);MUS.fadeOut=clamp(1-(k-2.8)/1,0,1);
   $('#hudtop').style.opacity=$('#xh').style.opacity=k>.3?0:1;
   if(k>3.9)s.over=true},
  mult:s=>Math.min(4,1+Math.floor(s.combo/5)*.5),
@@ -816,7 +865,7 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
   else if(s.toSpawn>0){s.spawnT-=dt;if(s.spawnT<=0){this.event(s);s.toSpawn--;s.spawnT=s.gap*rnd(.6,1.4)}}
   else if(!s.list.length&&!s.pend.length&&s.dying<0){s.breakT=2.6;showBanner('Wave '+s.wave+' cleared');beep(880,.18,.05)}
   for(const p of s.pend.slice())if(s.time>=p.at){s.pend.splice(s.pend.indexOf(p),1);this.spawn(s,p.type,p.h)}
-  let skW=0,skP=0,flyG=0,flyP=0;const y=yaw*D2R;
+  let skW=0,skP=0,flyG=0,flyP=0,dz=0;const y=yaw*D2R;
   for(const ro of s.list.slice()){ro.t+=dt;const T=ro.T,m=ro.m,d=Math.hypot(ro.x,ro.z);
    if(ro.state==='fly'){const py=FLOOR+ro.fy,dx=-ro.x,dy=-py,dz=-ro.z,L=Math.hypot(dx,dy,dz),v=ro.spd*2.3*dt;
     ro.x+=dx/L*v+Math.sin(ro.t*9)*.04;ro.z+=dz/L*v+Math.cos(ro.t*8)*.04;ro.fy=py+dy/L*v+Math.sin(ro.t*13)*.03-FLOOR;
@@ -829,7 +878,8 @@ SCEN.roach={name:'Roach Rush',hidden:true,env:'roach',cdmsg:'Something is moving
     if(T.fly&&d<11&&ro.mul>0){ro.state='fly';hiss(.25,this.pan(ro),.2);for(const W of m.wings)W.p.rotation.x=-.35}
     if(d<1.5){if(s.dying>=0){this.unlist(s,ro);dropExtra(ro.m.g);continue}this.bite(s,ro);if(s.over)break;continue}}
    if(ro.fl>0)ro.fl-=dt;m.mat.emissiveIntensity=ro.fl>0?.9:0;
-   const wgt=Math.pow(Math.max(0,1-d/22),2)*T.s*(ro.mul>0?1:.25);skW+=wgt;skP+=wgt*this.pan(ro)}
+   const wgt=Math.pow(Math.max(0,1-d/22),2)*T.s*(ro.mul>0?1:.25);skW+=wgt;skP+=wgt*this.pan(ro);dz+=Math.pow(Math.max(0,1-d/14),1.5)*T.s}
+  if(s.dying<0)MUS.int=clamp(dz/2.2+(s.wave-1)*.05+(5-s.lives)*.04,0,1);
   if(AU.sk){AU.sk.gain.setTargetAtTime(Math.min(.7,skW*.55),actx.currentTime,.08);AU.pan.pan.setTargetAtTime(clamp(skW?skP/skW:0,-1,1),actx.currentTime,.08);AU.fl.gain.setTargetAtTime(flyG*.6,actx.currentTime,.05);AU.fpan.pan.setTargetAtTime(clamp(flyP,-1,1),actx.currentTime,.05)}
   for(const c of s.corpses.slice()){c.t+=dt;if(c.t<1.8)for(const L of c.ro.m.legs){L.piv.rotation.y=L.base+Math.sin(c.t*40+L.grp*2+L.sd)*.4*(1-c.t/1.8);L.fem.rotation.z=.9+Math.sin(c.t*33+L.sd)*.3*(1-c.t/1.8)}
    if(c.t>18){s.corpses.splice(s.corpses.indexOf(c),1);dropExtra(c.ro.m.g);dropExtra(c.gs)}}
@@ -888,7 +938,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(game.active&&game.paused)ambPause();
  if(xhT>0){xhT-=dt;if(xhT<=0)$('#xh').classList.remove('hit')}
  for(let i=pops.length-1;i>=0;i--){const m=pops[i];m.userData.t+=dt;const k=m.userData.t/.25;m.scale.setScalar(.4+k*1.1);m.material.opacity=.6*(1-k);if(k>=1){scene.remove(m);m.material.dispose();pops.splice(i,1)}}
- syncCam();renderer.render(scene,camera);requestAnimationFrame(frame)}
+ musTick(dt);syncCam();renderer.render(scene,camera);requestAnimationFrame(frame)}
 
 /* ---------- screens ---------- */
 /* home-screen backdrop: the basement with roaches wandering */
@@ -904,7 +954,7 @@ function attractStep(dt){afk-=dt;if(afk<=0)afk=Math.random()<.5?rnd(.04,.12):rnd
   ro.h+=wrapA(want-ro.h)*Math.min(1,dt*(ro.mul?3:0));const v=ro.spd*ro.mul*dt;ro.x+=Math.sin(ro.h)*v;ro.z+=Math.cos(ro.h)*v;
   ro.m.g.position.set(ro.x,FLOOR,ro.z);ro.m.g.rotation.y=ro.h;animRoach(ro.m,ro,dt,ro.mul>0,ro.mul===0)}}
 const ROACHY=['menu','roach','roachover'];
-function showScreen(id){if(id&&!game.active){if(ROACHY.includes(id))attractOn();else if(attract||(roachEnv&&roachEnv.visible))attractOff()}$$('.screen').forEach(s=>s.classList.remove('on'));if(id){$('#s-'+id).classList.add('on');(RENDER[id]||(()=>{}))()}}
+function showScreen(id){if(id&&!game.active){if(ROACHY.includes(id)){attractOn();musMode('menu')}else{musMode('off');if(attract||(roachEnv&&roachEnv.visible))attractOff()}}$$('.screen').forEach(s=>s.classList.remove('on'));if(id){$('#s-'+id).classList.add('on');(RENDER[id]||(()=>{}))()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showScreen(b.dataset.go)});
 const setRadio=(name,v)=>{const r=$(`input[name="${name}"][value="${v}"]`);if(r)r.checked=true};
 const getRadio=name=>($(`input[name="${name}"]:checked`)||{}).value;
@@ -1002,7 +1052,7 @@ const RENDER={
  converter(){$('#c-game').innerHTML=gameOpts(settings.game);$('#c-sens').value=settings.sens;$('#c-dpi').value=settings.dpi;conv()},
  history(){const h=store.get('history',[]);$('#h-empty').textContent=h.length?'':'No results yet. Run the sensitivity finder to see them here.';
   $('#h-table').innerHTML=h.length?'<tr><th>Date</th><th>Game</th><th class="r">Sensitivity</th><th class="r">DPI</th><th class="r">cm/360</th><th>Style</th></tr>'+h.map(r=>`<tr><td>${new Date(r.date).toLocaleDateString()}</td><td>${esc(G(r.game).name)}</td><td class="r"><b>${fmtS(r.game,sensFor(r.game,r.cm,r.dpi))}</b></td><td class="r">${esc(r.dpi)}</td><td class="r">${fmtCm(r.cm)}</td><td>${esc(r.style)}</td></tr>`).join(''):''},
- settings(){setRadio('fovmode',settings.fovMode);fovInfo();$('#k-game').innerHTML=gameOpts(settings.game);$('#k-dpi').value=settings.dpi;$('#k-sens').value=settings.sens;scaleNote();$('#s-fov').value=settings.fov;$('#s-fovv').textContent=settings.fov;setRadio('xh',settings.xh);$('#s-sound').checked=settings.sound;rawNote()}
+ settings(){musLabel();$('#s-mvol').value=settings.musVol??.6;setRadio('fovmode',settings.fovMode);fovInfo();$('#k-game').innerHTML=gameOpts(settings.game);$('#k-dpi').value=settings.dpi;$('#k-sens').value=settings.sens;scaleNote();$('#s-fov').value=settings.fov;$('#s-fovv').textContent=settings.fov;setRadio('xh',settings.xh);$('#s-sound').checked=settings.sound;rawNote()}
 };
 
 /* ---------- trainer ---------- */
@@ -1031,6 +1081,8 @@ function rawNote(){const mac=/Mac/.test(navigator.platform||'');$$('.rw').forEac
 $('#s-fov').addEventListener('input',e=>{settings.fov=+e.target.value;$('#s-fovv').textContent=settings.fov;applyFov();save()});
 $('#s-xh').addEventListener('change',()=>{settings.xh=getRadio('xh');document.documentElement.style.setProperty('--xh',settings.xh);save()});
 $('#s-sound').addEventListener('change',e=>{settings.sound=e.target.checked;save()});
+$('#s-music').addEventListener('change',e=>{settings.music=e.target.checked;save();musLabel()});
+$('#s-mvol').addEventListener('input',e=>{settings.musVol=+e.target.value;save()});
 $('#h-clear').onclick=()=>{store.set('history',[]);RENDER.history()};
 
 /* ---------- FOV mode & 360° test ---------- */
@@ -1065,10 +1117,10 @@ function startRoach(){roachInfo();runPlaylist({cm:cm360(settings.game,settings.s
   $('#ro-wave').textContent=`Eaten alive · wave ${r.wave}`;$('#ro-score').textContent=r.score;
   $('#ro-pb').textContent=pb?(old?`New best! Previous: ${old.score}`:'First game: that\'s your best to beat.'):`Best: ${old.score}`;
   $('#ro-stats').innerHTML=r.stats.map(([a,b])=>`<div class="sc"><span>${a}</span><b class="num">${esc(b)}</b></div>`).join('');showScreen('roachover')}})}
-$('#r-start').onclick=startRoach;$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
+$('#r-start').onclick=startRoach;$('#m-music').onclick=()=>{settings.music=settings.music===false;save();musLabel()};$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
 
 document.documentElement.style.setProperty('--xh',settings.xh);
-resize();RENDER.menu();attractOn();requestAnimationFrame(frame);
+resize();RENDER.menu();attractOn();musMode('menu');musLabel();requestAnimationFrame(frame);
 }
 </script>
 </body>
