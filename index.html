@@ -586,7 +586,7 @@ const settings=Object.assign({game:'cs2',dpi:800,sens:1.5,fov:103,style:'wrist',
 const save=()=>store.set('settings',settings);
 /* Online leaderboard (Supabase). Paste your project URL and anon public key to turn it on; see supabase/README.md.
    Left empty, the leaderboard shows this browser's own best runs. */
-const LB={url:'',key:''};
+const LB={url:'https://lcowosgxfvxxvxxdvngb.supabase.co',key:'sb_publishable_ShkcPJTrUs-DS6SnB3EYmQ_6osZqy_L'};
 const SITE=(document.querySelector('link[rel=canonical]')||{}).href||location.href;
 const TOUCH=matchMedia('(pointer: coarse)').matches&&(('ontouchstart' in window)||navigator.maxTouchPoints>0);
 if(TOUCH)document.body.classList.add('touch');
