@@ -191,6 +191,7 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
   <div class="card" id="m-lbcard" style="max-width:760px;margin:0 0 28px;background:rgba(14,12,9,.88);border-color:#3a2c1c">
     <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:26px" id="m-lbh">Leaderboard</h2><div class="tabs lbtabs" style="margin:0"><button data-lb="all" class="on">All time</button><button data-lb="week">This week</button></div></div>
     <div id="m-lb"></div>
+    <p class="small mute" style="margin:12px 0 0">New device? <a href="#" id="m-restore" style="color:#ffc94d">Restore your progress</a> with your backup code.</p>
   </div>
   <p class="touch-only mute small" style="margin:0 0 20px">The aim tools below (sensitivity finder, trainer, converter) are made for a PC with a mouse. Open this page on your computer to use them.</p>
   <div class="tools pc-only">
@@ -430,6 +431,11 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
 .tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{min-height:34px;padding:6px 12px;font-size:13px;background:transparent}.tabs button.on{border-color:#ffc94d;color:#ffc94d}
 #ro-card{width:100%;border-radius:12px;border:1px solid var(--line);display:block;margin:18px 0 10px;aspect-ratio:1200/630;background:#0b0f18}
 #ro-new:empty{display:none}#ro-new{margin-top:14px}
+.bk{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.bk p{margin:0 0 10px}.bk .row{gap:8px}.bk [hidden]{display:none!important}
+.bkcode{font:700 20px/1 "Chakra Petch",monospace;letter-spacing:.08em;color:#ffc94d;background:#0b0f18;border:1px dashed #6b5420;border-radius:10px;padding:10px 14px;user-select:all}
+.bkin{flex:1 1 200px;width:auto!important;text-transform:uppercase;letter-spacing:.06em;font-family:"Chakra Petch",monospace!important}
+#ro-bk:empty{display:none}#ro-bk{margin-top:12px}
 </style>
 <section class="screen" id="s-roach"><div class="wrap">
   <div class="top"><div class="logo"><i></i>Roach Rush</div><button class="ghost" data-go="menu">Back</button></div>
@@ -468,7 +474,14 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
   </div>
   <div class="grid g2" style="margin-top:16px">
     <div class="card"><h3 style="margin-top:0" id="r-lbh">Leaderboard</h3><div class="tabs lbtabs"><button data-lb="all" class="on">All time</button><button data-lb="week">This week</button></div><div id="r-lb"></div></div>
-    <div class="card"><h3 style="margin-top:0">Achievements <span class="mute small" id="r-achn"></span></h3><div class="achs" id="r-ach"></div></div>
+    <div class="card"><h3 style="margin-top:0">Achievements <span class="mute small" id="r-achn"></span></h3><div class="achs" id="r-ach"></div>
+      <div class="bk" id="bk">
+        <p class="small mute" id="bk-msg"></p>
+        <div class="row" id="bk-has" hidden><span class="bkcode" id="bk-c"></span><button class="ghost" id="bk-copy">Copy</button></div>
+        <div class="row" id="bk-btns" style="margin-top:8px"><button id="bk-save">Back up progress</button><button class="ghost" id="bk-open">Restore from a code</button></div>
+        <div class="row" id="bk-rest" hidden style="margin-top:8px"><input type="text" class="bkin" id="bk-in" maxlength="20" placeholder="ROACH-XXXX-XXXX" autocomplete="off" spellcheck="false"><button id="bk-go">Restore</button><button class="ghost" id="bk-cancel">Cancel</button></div>
+      </div>
+    </div>
   </div>
 </div></section>
 <section class="screen" id="s-roachover"><div class="wrap" style="max-width:640px">
@@ -479,6 +492,7 @@ button.danger{background:var(--acc2);border-color:var(--acc2);color:#fff}
     <div id="ro-stats"></div>
     <div class="row" style="margin-top:18px"><button class="pri" id="ro-again" style="background:#ffc94d;border-color:#ffc94d;color:#1a1200">Play again</button><button data-go="roach">Change sensitivity</button><button class="ghost" data-go="menu">Menu</button></div>
     <div id="ro-new"></div>
+    <div id="ro-bk" class="small"></div>
     <img id="ro-card" alt="Your Roach Rush result card">
     <div class="row"><button id="ro-share">Share</button><button class="ghost" id="ro-x">Post on X</button><button class="ghost" id="ro-save">Save image</button><span class="mute small" id="ro-smsg"></span></div>
   </div>
@@ -1410,6 +1424,43 @@ async function lbSubmit(){const r=lbLast,name=cleanName($('#ro-name').value);if(
  catch(e){$('#ro-send').disabled=false;$('#ro-lbmsg').textContent='Couldn\'t submit right now. Check your connection and try again.'}}
 $('#ro-send').onclick=lbSubmit;$('#ro-name').addEventListener('keydown',e=>{if(e.key==='Enter')lbSubmit()});
 
+/* ---------- progress backup: a short code saved in Supabase (no accounts, no personal data) ---------- */
+const bkNorm=v=>{let t=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(t.startsWith('ROACH'))t=t.slice(5);return /^[2-9A-HJ-NP-Z]{8}$/.test(t)?`ROACH-${t.slice(0,4)}-${t.slice(4)}`:null};
+const num=(v,d=null)=>Number.isFinite(+v)&&v!==null&&v!==''?+v:d;
+function bkData(){return{v:1,ach:store.get('ach',{}),best:store.get('roachBest',null),runs:localRuns(),hist:store.get('history',[]).slice(0,30),
+ s:{game:settings.game,dpi:settings.dpi,sens:settings.sens,tsens:settings.tsens,lbName:settings.lbName,tutDone:!!settings.tutDone,tips:settings.tips||{}}}}
+async function bkPull(c){return(await lbApi('rpc/roach_restore',{method:'POST',body:JSON.stringify({p_code:c})})).json()}
+async function bkSend(){if(settings.bkCode){const d=await bkPull(settings.bkCode);if(d)bkMerge(d,false)}const r=await lbApi('rpc/roach_backup',{method:'POST',body:JSON.stringify({p_code:settings.bkCode||null,p_data:bkData()})});const c=bkNorm(await r.json());if(!c)throw new Error('no code');settings.bkCode=c;save();return c}
+function bkMerge(d,withSettings=true){if(!d||typeof d!=='object')return 0;let added=0;
+ const a=store.get('ach',{});for(const k in d.ach||{})if(ACHM[k]){if(!a[k])added++;a[k]=Math.min(a[k]||Infinity,num(d.ach[k],Date.now()))}store.set('ach',a);
+ const b=store.get('roachBest',null),db=d.best;if(db&&num(db.score)!=null&&(!b||+db.score>b.score))store.set('roachBest',{score:num(db.score)|0,wave:num(db.wave,1)|0});
+ const seen=new Set(),runs=localRuns().concat((Array.isArray(d.runs)?d.runs:[]).map(r=>({name:'You',score:num(r&&r.score,0)|0,wave:num(r&&r.wave,1)|0,date:num(r&&r.date,0),game:typeof(r&&r.game)==='string'?r.game:null,sens:num(r&&r.sens),dpi:num(r&&r.dpi),cm360:num(r&&r.cm360)})));
+ store.set('roachRuns',runs.filter(r=>{const k=r.date+':'+r.score;if(seen.has(k))return false;seen.add(k);return true}).sort((x,y)=>y.score-x.score).slice(0,10));
+ const hs=new Set(),hist=store.get('history',[]).concat((Array.isArray(d.hist)?d.hist:[]).filter(r=>r&&num(r.cm)&&num(r.dpi)&&num(r.date)&&GAMES.some(g=>g.id===r.game)).map(r=>({date:+r.date,game:r.game,dpi:+r.dpi,style:String(r.style||'wrist').slice(0,10),cm:+r.cm,start:num(r.start,+r.cm),tests:num(r.tests,0)})));
+ store.set('history',hist.filter(r=>{if(hs.has(r.date))return false;hs.add(r.date);return true}).sort((x,y)=>y.date-x.date).slice(0,50));
+ const S=d.s||{};if(!withSettings)return added;if(GAMES.some(g=>g.id===S.game))settings.game=S.game;if(num(S.dpi)>0)settings.dpi=+S.dpi;if(num(S.sens)>0)settings.sens=+S.sens;if(num(S.tsens)>0)settings.tsens=clamp(+S.tsens,.3,3);
+ if(!settings.lbName&&S.lbName)settings.lbName=cleanName(S.lbName);if(S.tutDone)settings.tutDone=true;if(S.tips&&typeof S.tips==='object')settings.tips=Object.assign({},S.tips,settings.tips||{});save();return added}
+function bkUI(msg){const has=!!settings.bkCode,n=Object.keys(store.get('ach',{})).length;$('#bk-has').hidden=!has;$('#bk-c').textContent=settings.bkCode||'';
+ $('#bk-save').textContent=has?'Back up now':'Back up progress';
+ $('#bk-msg').textContent=msg||(has?'Your progress saves to this code after every game. Write it down or screenshot it: type it on any device to get your achievements, best runs and sensitivity back.':'Save your achievements, best runs and sensitivity to a short code you can restore on any device. No account needed.')}
+$('#bk-save').onclick=async()=>{if(!lbOn())return;const b=$('#bk-save');b.disabled=true;bkUI('Saving…');try{await bkSend();achRender();roachInfo();bkUI('Saved. Keep this code somewhere safe: it\'s the only way to restore your progress.')}catch(e){bkUI('Couldn\'t save right now. Check your connection and try again.')}b.disabled=false};
+$('#bk-copy').onclick=async()=>{try{await navigator.clipboard.writeText(settings.bkCode);bkUI('Code copied.')}catch(e){bkUI('Select the code and copy it.')}};
+$('#bk-open').onclick=()=>{$('#bk-rest').hidden=false;$('#bk-in').value='';$('#bk-in').focus()};
+$('#bk-cancel').onclick=()=>{$('#bk-rest').hidden=true;bkUI()};
+async function bkRestore(){const c=bkNorm($('#bk-in').value);if(!c){bkUI('That doesn\'t look like a backup code. It looks like ROACH-7KF2-QX9D.');return}
+ const g=$('#bk-go');g.disabled=true;bkUI('Restoring…');
+ try{const d=await bkPull(c);if(!d){bkUI('No backup found for '+c+'. Check the code and try again.');g.disabled=false;return}
+  const added=bkMerge(d);settings.bkCode=c;save();try{await bkSend()}catch(e){}
+  $('#bk-rest').hidden=true;RENDER.roach();bkUI(`Restored from ${c}`+(added?`: ${added} achievement${added>1?'s':''} added.`:'. Everything was already on this device.')+' From now on this device saves to the same code.')}
+ catch(e){bkUI('Couldn\'t restore right now. Check your connection and try again.')}g.disabled=false}
+$('#bk-go').onclick=bkRestore;$('#bk-in').addEventListener('keydown',e=>{if(e.key==='Enter')bkRestore()});
+$('#m-restore').onclick=e=>{e.preventDefault();showScreen('roach');$('#bk').scrollIntoView({block:'center'});$('#bk-open').click()};
+function bkAfterGame(){const el=$('#ro-bk');if(!lbOn()){el.innerHTML='';return}
+ if(settings.bkCode){el.innerHTML='<span class="mute">Saving progress…</span>';bkSend().then(c=>{el.innerHTML=`<span class="mute">Progress saved to <b style="color:#ffc94d">${esc(c)}</b></span>`}).catch(()=>{el.innerHTML='<span class="mute">Couldn\'t save progress this time. It will try again after your next game.</span>'});return}
+ if(!Object.keys(store.get('ach',{})).length){el.innerHTML='';return}
+ el.innerHTML='<div class="row"><span class="mute">Don\'t lose your achievements.</span><button class="ghost" id="ro-bkgo" style="min-height:36px;padding:6px 14px;font-size:14px">Back up progress</button></div>';
+ $('#ro-bkgo').onclick=async()=>{el.innerHTML='<span class="mute">Saving…</span>';try{const c=await bkSend();el.innerHTML=`<div class="row"><span>Your backup code:</span><span class="bkcode">${esc(c)}</span><span class="mute">Write it down. It saves automatically after every game.</span></div>`}catch(e){el.innerHTML='<span class="mute">Couldn\'t save right now. Try again from the Achievements panel.</span>'}}}
+
 /* ---------- share card ---------- */
 const OG=new Image();OG.src='og.png';let card=null;
 function drawCard(r,bg){const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d'),F='"Chakra Petch",Inter,sans-serif';
@@ -1441,7 +1492,7 @@ $('#ro-x').onclick=()=>{if(lbLast)open('https://twitter.com/intent/tweet?text='+
 function roachInfo(){settings.game=$('#r-g').value;settings.dpi=+$('#r-dpi').value||800;settings.sens=+$('#r-s').value||1;save();
  $('#r-cm').textContent=`= ${fmtCm(cm360(settings.game,settings.sens,settings.dpi))} cm per 360°`;
  const b=store.get('roachBest',null);$('#r-best').innerHTML=b?`Best: ${esc(b.score)} points, wave ${esc(b.wave)}`:''}
-RENDER.roach=()=>{tsUI();$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=settings.dpi;$('#r-s').value=settings.sens;roachInfo();achRender();lbRender($('#r-lb'),null)};
+RENDER.roach=()=>{tsUI();$('#r-g').innerHTML=gameOpts(settings.game);$('#r-dpi').value=settings.dpi;$('#r-s').value=settings.sens;roachInfo();achRender();lbRender($('#r-lb'),null);$('#bk').hidden=!lbOn();bkUI()};
 ['#r-g','#r-dpi','#r-s'].forEach(x=>$(x).addEventListener('input',roachInfo));
 function startRoach(){roachInfo();if(TOUCH){try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}runPlaylist({cm:cm360(settings.game,settings.sens,settings.dpi),queue:['roach'],dur:Infinity,info:'',onQuit:()=>showScreen('roach'),
  onDone:res=>{const r=Object.assign(res.roach,myRig()),old=store.get('roachBest',null),pb=!old||r.score>old.score;if(pb)store.set('roachBest',{score:r.score,wave:r.wave});
@@ -1452,7 +1503,7 @@ function startRoach(){roachInfo();if(TOUCH){try{const r=document.documentElement
   r.date=Date.now();lbLast=r;addLocalRun(r);if(card)URL.revokeObjectURL(card.url);card=null;$('#ro-card').removeAttribute('src');$('#ro-smsg').textContent='';
   makeCard(r).then(c=>{if(lbLast!==r)return;card=c;if(c)$('#ro-card').src=c.url});
   $('#ro-submit').style.display=lbOn()&&r.score>0?'':'none';$('#ro-send').disabled=false;$('#ro-name').value=settings.lbName||'';$('#ro-lbmsg').textContent=lbOn()?(r.score>0?'Put your score on the online leaderboard.':''):'';
-  lbRender($('#ro-lb'),r);showScreen('roachover')}})}
+  lbRender($('#ro-lb'),r);bkAfterGame();showScreen('roachover')}})}
 $('#r-start').onclick=startRoach;$('#m-lbgo').onclick=()=>$('#m-lbcard').scrollIntoView({behavior:'smooth',block:'start'});$('#m-music').onclick=()=>{settings.music=settings.music===false;save();musLabel()};$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
 
 /* ---------- touch controls (mobile) ---------- */
