@@ -53,3 +53,6 @@ revoke all on function public.roach_backup(text, jsonb) from public;
 revoke all on function public.roach_restore(text) from public;
 grant execute on function public.roach_backup(text, jsonb) to anon, authenticated;
 grant execute on function public.roach_restore(text) to anon, authenticated;
+
+-- make the new table and functions visible to the website right away
+notify pgrst, 'reload schema';
