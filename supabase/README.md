@@ -29,3 +29,19 @@ bad rows any time in **Table Editor → roach_scores**.
 
 Free Supabase projects pause after a week with no traffic; if the board stops loading, open the
 dashboard and click **Restore**.
+
+## Progress backups (backup codes)
+
+Players can save their achievements, best runs and sensitivity to a short code like
+`ROACH-7KF2-QX9D` and restore it on any device. No accounts and no personal data.
+
+To turn it on, run [`backups.sql`](backups.sql) once in **SQL Editor → New query → Run**
+(it's also included at the end of `schema.sql`, so running that whole file again works too).
+
+How it works:
+- The browser can't read or list the `roach_backups` table. It can only call two functions:
+  `roach_backup` (save, returns the code) and `roach_restore` (load by code).
+- Codes are 8 random characters (no 0/O/1/I to avoid mix-ups), so they can't be guessed.
+- Once a player has a code, their progress saves to it automatically after every game. Each save
+  merges what's already in the backup first, so playing on a phone and a PC never loses anything.
+- If someone loses their code, it can't be recovered: there's no email or account behind it.

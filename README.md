@@ -10,6 +10,7 @@ A free 3D horror aim game in the browser. You're alone in a dark basement with a
 - A Queen boss every 5 waves: she births nymphs and lays egg sacs you have to smash before they hatch
 - 13 achievements ("Kill a flyer mid-air", "50-hit combo", "Clear a wave with 1 life left"...)
 - Shareable result card: the game-over screen makes an image of your run with a link back to the game
+- Progress backup codes: save achievements, best runs and sensitivity to a short code and restore them on any device, no account needed
 - Online leaderboard (all time and this week) showing each player's game, sensitivity, DPI and cm/360 through a free Supabase database: see [supabase/README.md](supabase/README.md). Without it, the board shows your own best runs.
 
 ## Also included: SensLab aim tools
