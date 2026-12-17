@@ -186,7 +186,11 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
     <h1>Roach <br>Rush</h1>
     <p class="lead">Something is moving in the walls. You're alone in a basement with a flickering bulb and a flashlight, and cockroaches are pouring out of every crack, coming for you from all sides. Turn, aim, smash. Don't let them reach you.</p>
     <div class="row"><button class="play" id="m-play">Play</button></div>
-    <div class="rr-meta"><span id="m-best"></span><span id="m-sens"></span><button data-go="roach">Sensitivity &amp; how to play</button><button id="m-music">Music: on</button></div>
+    <div class="rr-meta"><span id="m-best"></span><span id="m-sens"></span><button id="m-lbgo">Leaderboard</button><button data-go="roach">Sensitivity &amp; how to play</button><button id="m-music">Music: on</button></div>
+  </div>
+  <div class="card" id="m-lbcard" style="max-width:760px;margin:0 0 28px;background:rgba(14,12,9,.88);border-color:#3a2c1c">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0;font-size:26px" id="m-lbh">Leaderboard</h2><div class="tabs lbtabs" style="margin:0"><button data-lb="all" class="on">All time</button><button data-lb="week">This week</button></div></div>
+    <div id="m-lb"></div>
   </div>
   <p class="touch-only mute small" style="margin:0 0 20px">The aim tools below (sensitivity finder, trainer, converter) are made for a PC with a mouse. Open this page on your computer to use them.</p>
   <div class="tools pc-only">
@@ -1280,7 +1284,7 @@ const ro=new ResizeObserver(()=>{if($('#s-results').classList.contains('on')&&F&
 
 /* ---------- renderers ---------- */
 const RENDER={
- menu(){const rb=store.get('roachBest',null);$('#m-best').innerHTML=rb?`Best <b>${esc(rb.score)}</b> · wave ${esc(rb.wave)}`:'';$('#m-sens').textContent=TOUCH?`Touch sensitivity ×${(settings.tsens??1).toFixed(2)}`:`Your sensitivity: ${G(settings.game).name.split(' (')[0]} ${settings.sens} at ${settings.dpi} DPI`;tsUI();const h=store.get('history',[]);const el=$('#last');if(h.length){const r=h[0];el.style.display='block';el.innerHTML=`<p class="mute small" style="margin:0">Last finder result</p><div class="big" style="font-size:44px">${esc(fmtS(r.game,sensFor(r.game,r.cm,r.dpi)))}</div><p style="margin:6px 0 0">${esc(G(r.game).name)} at ${esc(r.dpi)} DPI · ${fmtCm(r.cm)} cm/360</p>`}else el.style.display='none'},
+ menu(){lbRender($('#m-lb'),null);const rb=store.get('roachBest',null);$('#m-best').innerHTML=rb?`Best <b>${esc(rb.score)}</b> · wave ${esc(rb.wave)}`:'';$('#m-sens').textContent=TOUCH?`Touch sensitivity ×${(settings.tsens??1).toFixed(2)}`:`Your sensitivity: ${G(settings.game).name.split(' (')[0]} ${settings.sens} at ${settings.dpi} DPI`;tsUI();const h=store.get('history',[]);const el=$('#last');if(h.length){const r=h[0];el.style.display='block';el.innerHTML=`<p class="mute small" style="margin:0">Last finder result</p><div class="big" style="font-size:44px">${esc(fmtS(r.game,sensFor(r.game,r.cm,r.dpi)))}</div><p style="margin:6px 0 0">${esc(G(r.game).name)} at ${esc(r.dpi)} DPI · ${fmtCm(r.cm)} cm/360</p>`}else el.style.display='none'},
  finder(){$('#f-game').innerHTML=gameOpts(settings.game);$('#f-dpi').value=settings.dpi;$('#f-sens').value=settings.sens;$('#f-nosens').checked=settings.nosens;$('#f-blind').checked=settings.blind;setRadio('style',settings.style);setRadio('mode',settings.mode);$$('#f-scen input').forEach(i=>i.checked=settings.scen.includes(i.value));finderInfo()},
  between(){const total=F.rounds*F.tests,done=F.data.length;$('#b-bar').style.width=(done/total*100)+'%';$('#b-round').textContent=`Round ${F.round+1} of ${F.rounds}`;
   $('#b-prog').textContent=`${done} of ${total} tests done`+(F.round>0?` · range narrowed to ${fmtCm(F.center/F.factor)}–${fmtCm(F.center*F.factor)} cm/360`:'');
@@ -1391,13 +1395,13 @@ async function lbTop(tab){const since=tab==='week'?`&created_at=gte.${encodeURIC
 async function lbRank(score,tab){const since=tab==='week'?`&created_at=gte.${encodeURIComponent(weekAgo())}`:'';const r=await lbApi(`roach_scores?select=score&score=gt.${score|0}&limit=1${since}`,{headers:{Prefer:'count=exact'}});const n=+((r.headers.get('content-range')||'').split('/')[1]);return isFinite(n)?n+1:null}
 function localRuns(){return store.get('roachRuns',[])}
 function addLocalRun(r){const a=localRuns();a.push({name:'You',score:r.score,wave:r.wave,date:r.date,game:r.game,sens:r.sens,dpi:r.dpi,cm360:r.cm360});a.sort((x,y)=>y.score-x.score);store.set('roachRuns',a.slice(0,10))}
-async function lbRender(el,me){const head=el===$('#ro-lb')?$('#ro-lbh'):$('#r-lbh');
+async function lbRender(el,me){const head=el.closest('.card').querySelector('h2,h3');
  const table=(rows,hl)=>rows.length?`<div class="scroll"><table class="lbt"><tr><th>#</th><th>Player</th><th>Game · sens · DPI</th><th class="r wv">Wave</th><th class="r">Score</th></tr>${rows.map((r,i)=>`<tr class="${hl(r)?'me':''}"><td>${i+1}</td><td class="nm">${esc(r.name)}</td><td>${sensCell(r)}</td><td class="r wv">${esc(r.wave)}</td><td class="r"><b>${esc((+r.score).toLocaleString('en-US'))}</b></td></tr>`).join('')}</table></div>`:'<p class="mute small">No scores yet. Be the first.</p>';
  $$('.lbtabs').forEach(t=>t.style.display=lbOn()?'':'none');
  if(!lbOn()){head.textContent='Your best runs';let a=localRuns();if(lbTab==='week')a=a.filter(r=>r.date>Date.now()-7*864e5);el.innerHTML=table(a,r=>me&&r.date===me.date);return}
  head.textContent=lbTab==='week'?'Leaderboard · this week':'Leaderboard · all time';el.innerHTML='<p class="mute small">Loading…</p>';
  try{const rows=await lbTop(lbTab);el.innerHTML=table(rows,r=>me&&me.sent&&r.name===me.name&&r.score===me.score)}catch(e){el.innerHTML='<p class="mute small">Couldn\'t load the online leaderboard right now.</p>'}}
-$$('.lbtabs button').forEach(b=>b.onclick=()=>{lbTab=b.dataset.lb;$$('.lbtabs button').forEach(x=>x.classList.toggle('on',x.dataset.lb===lbTab));lbRender(b.closest('.card').querySelector('#ro-lb,#r-lb'),lbLast)});
+$$('.lbtabs button').forEach(b=>b.onclick=()=>{lbTab=b.dataset.lb;$$('.lbtabs button').forEach(x=>x.classList.toggle('on',x.dataset.lb===lbTab));lbRender(b.closest('.card').querySelector('#ro-lb,#r-lb,#m-lb'),lbLast)});
 const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
 async function lbSubmit(){const r=lbLast,name=cleanName($('#ro-name').value);if(!r||r.sent)return;if(!name){$('#ro-lbmsg').textContent='Type a name first.';$('#ro-name').focus();return}
  settings.lbName=name;save();$('#ro-send').disabled=true;$('#ro-lbmsg').textContent='Sending…';
@@ -1449,7 +1453,7 @@ function startRoach(){roachInfo();if(TOUCH){try{const r=document.documentElement
   makeCard(r).then(c=>{if(lbLast!==r)return;card=c;if(c)$('#ro-card').src=c.url});
   $('#ro-submit').style.display=lbOn()&&r.score>0?'':'none';$('#ro-send').disabled=false;$('#ro-name').value=settings.lbName||'';$('#ro-lbmsg').textContent=lbOn()?(r.score>0?'Put your score on the online leaderboard.':''):'';
   lbRender($('#ro-lb'),r);showScreen('roachover')}})}
-$('#r-start').onclick=startRoach;$('#m-music').onclick=()=>{settings.music=settings.music===false;save();musLabel()};$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
+$('#r-start').onclick=startRoach;$('#m-lbgo').onclick=()=>$('#m-lbcard').scrollIntoView({behavior:'smooth',block:'start'});$('#m-music').onclick=()=>{settings.music=settings.music===false;save();musLabel()};$('#m-play').onclick=()=>{RENDER.roach();startRoach()};$('#ro-again').onclick=startRoach;
 
 /* ---------- touch controls (mobile) ---------- */
 function tsUI(){const v=settings.tsens??1;$$('.ts').forEach(i=>i.value=v);$$('.tsv').forEach(b=>b.textContent='×'+v.toFixed(2))}
